@@ -1,13 +1,15 @@
 {
-  "trained": false,
-  "snapshot_days": 14,
-  "labeled": 0,
-  "positives": 0,
-  "waiting_for": "days",
-  "positive_items": 0,
-  "negative_items": 0,
+  "trained": true,
+  "snapshot_days": 15,
+  "labeled": 133,
+  "positives": 7,
+  "waiting_for": null,
+  "positive_items": 7,
+  "negative_items": 126,
   "items_needed": 5,
   "days_needed": 15,
-  "updated": "2026-11-28T06:48:17",
-  "status": "collecting data: 14 of 15 days of snapshots, 0 labeled examples."
+  "updated": "2026-11-29T06:58:41",
+  "cv_auc": 0.465,
+  "reliable": false,
+  "status": "trained neural net on 133 examples (7 items reached FL), AUC 0.47 (0.5 = coin flip, 1.0 = perfect); below 0.6, picks not shown yet"
 }

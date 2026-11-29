@@ -2,7 +2,7 @@
 
 Se actualiza solo una vez al día por la mañana (Florida) y te manda el resumen por Telegram.
 
-🟡 **Aprendiendo** · `███████████████████░` 14/15 días para el primer entrenamiento
+🟠 **Red entrenada con pocos ejemplos** · AUC 0.465. Todavía no supera al azar: sigue entrenando cada día y sus predicciones aparecen cuando pase de 0.6.
 
 🎯 Aciertos: se miden desde el 2026-12-01
 
@@ -24,7 +24,8 @@ Se actualiza solo una vez al día por la mañana (Florida) y te manda el resumen
 | 12 | 2026-11-26 | ✅ listo | 453 | 2 | 32 | 11 | [ver](reports/2026/11/2026-11-26.md) |
 | 13 | 2026-11-27 | ✅ listo | 453 | 0 | 32 | 11 | [ver](reports/2026/11/2026-11-27.md) |
 | 14 | 2026-11-28 | ✅ listo | 453 | 0 | 32 | 11 | [ver](reports/2026/11/2026-11-28.md) |
-| 15 | 2026-11-29 | `█████████░` 🔄 en progreso · 🧠 primer entrenamiento | | | | | |
+| 15 | 2026-11-29 | 🧠 entrenada · AUC 0.465 | 456 | 3 | 34 | 9 | [ver](reports/2026/11/2026-11-29.md) |
+| 16 | 2026-11-30 | `██████████` 🔄 en progreso | | | | | |
 
 ## 🔥 Se están extendiendo (aún no en Florida)
 
