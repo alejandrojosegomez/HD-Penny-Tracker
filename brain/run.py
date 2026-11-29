@@ -5,7 +5,7 @@
 
 Writes (and the workflow commits back to the repo):
   brain/state/brain.db            community reports, daily snapshots, your scan outcomes
-  brain/state/model.joblib        the trained neural network (once there is enough data)
+  brain/state/model.joblib        the trained model (once there is enough data)
   brain/state/model_report.json   last training report
   brain/README.md                 dashboard (see dashboard.py)
   brain/reports/YYYY/MM/DATE.md   the day's analysis report
@@ -33,9 +33,9 @@ def _line(r) -> str:
 
 
 def accuracy_line(acc: dict) -> str:
-    """'🎯 Aciertos: extendiéndose 7/10 (70%) · red 6/10 · al azar 12%' or when it starts."""
+    """'🎯 Aciertos: extendiéndose 7/10 (70%) · modelo 6/10 · al azar 12%' or when it starts."""
     parts = []
-    for key, label in (("spreading", "extendiéndose"), ("network", "red")):
+    for key, label in (("spreading", "extendiéndose"), ("network", "modelo")):
         a = acc.get(key)
         if a:
             parts.append(f"{label} {a['hits']}/{a['judged']} ({a['rate'] * 100:.0f}%)")
@@ -83,10 +83,10 @@ def caption(con, counts: dict, rep: dict, limit: int = 1024) -> str:
             + ("" if rep.get("trained") else f" de {target}"),
             f"📦 {total} productos · {new} nuevos hoy", ""]
     if rep.get("trained") and rep.get("reliable", True):
-        brain_l = [f"🧠 <b>Red entrenada</b> · AUC {rep['cv_auc']}"]
+        brain_l = [f"🧠 <b>Modelo entrenado</b> · AUC {rep['cv_auc']}"]
         brain_l += [f"🔮 {p*100:.0f}% {e(n[:30])} <code>{s}</code>" for p, s, n in rep["predictions"][:3]]
     elif rep.get("trained"):
-        brain_l = [f"🧠 <b>Red entrenada</b> · AUC {rep['cv_auc']} · aún no supera al azar, "
+        brain_l = [f"🧠 <b>Modelo entrenado</b> · AUC {rep['cv_auc']} · {brain.not_yet(rep)}, "
                    f"sigue aprendiendo con cada día (guíate por «se están extendiendo»)"]
     elif rep.get("waiting_for") == "examples":
         need = rep.get("items_needed", brain.MIN_PER_CLASS)

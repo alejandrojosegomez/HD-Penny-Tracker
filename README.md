@@ -25,7 +25,7 @@ Once every morning (Florida) a GitHub Actions workflow (`.github/workflows/brain
 
 1. **Collect**: pulls the public Home Depot penny lists from PennyRecon, Paydirt and Penny Pinchin' Mom.
 2. **Track**: records every item, which states reported it and when, and finds the items that are gaining states but haven't reached Florida yet.
-3. **Learn**: saves a daily snapshot. After 15 days of history a small neural network starts predicting which items will reach Florida within 14 days, and it retrains every day. Its hit rate is measured from 2026-12-01.
+3. **Learn**: saves a daily snapshot. After 15 days of history a small model (a class-balanced random forest) starts predicting which items will reach Florida within 14 days, and it retrains every day. Its picks are only shown once it beats both chance and the best simple one-feature rule. Its hit rate is measured from 2026-12-01.
 4. **Report**: commits the results back to the repo ([brain/README.md](brain/README.md), [daily reports](brain/reports/README.md), [products.csv](brain/products.csv)) and sends the summary to Telegram.
 
 <p align="center">
@@ -104,7 +104,7 @@ python -m tracker status             # last runs + counts
 Python 3.12 · FastAPI + Server-Sent Events · SQLite / Supabase · APScheduler · scikit-learn (Penny Brain) · GitHub Actions · Telegram Bot API
 
 ```
-brain/          daily community collection, spreading analysis, neural network, Telegram summary
+brain/          daily community collection, spreading analysis, prediction model, Telegram summary
 tracker/
   manual.py     manual prices                    detect.py     scoring → alerts
   storage.py    SQLite / Supabase                notify.py     Telegram

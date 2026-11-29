@@ -1,9 +1,12 @@
-"""Self-feeding neural network: "will this penny item reach Florida in the next 14 days?"
+"""Self-feeding model: "will this penny item reach Florida in the next 14 days?"
+
+The model is a small class-balanced random forest (see make_model); it is only trusted when
+it beats both chance (MIN_AUC) and the best simple one-feature rule on the same grouped CV.
 
 Every daily run:
   1. snapshot()  - saves one row per item with today's community signals
   2. read_telegram_outcomes() - stores optional scan results (/penny SKU, /no SKU)
-  3. train()     - rebuilds the dataset from all snapshots and retrains the network
+  3. train()     - rebuilds the dataset from all snapshots and retrains the model
                    (only once there is enough labeled history; until then it says so)
   4. predict()   - ranks today's non-Florida items by probability of reaching FL
 
@@ -29,7 +32,7 @@ REPORT_PATH = DATA / "model_report.json"
 HORIZON_DAYS = 14
 MIN_LABELED = 60
 MIN_PER_CLASS = 5       # distinct items per class before the first training (day 15 has ~7)
-MIN_AUC = 0.60          # below this the network is no better than chance: train, score it,
+MIN_AUC = 0.60          # below this the model is no better than chance: train, score it,
                         # but don't show its picks; the "spreading" list stays the signal
 
 KEYWORDS = {
@@ -197,6 +200,65 @@ def readiness(days: int, y: list, groups: list) -> dict:
             "items_needed": MIN_PER_CLASS, "days_needed": need_days}
 
 
+MODEL_NAME = "random forest"
+CV_SEEDS = (0, 1, 2)    # repeat the grouped CV with 3 shuffles: with few positives one split is noisy
+
+
+def make_model():
+    """Small, class-balanced random forest. With tens of positive items a neural network has
+    far more parameters than examples (on 2026-11-29: 7 positives, MLP AUC 0.47-0.55); shallow
+    trees with balanced class weights hold up much better on small, imbalanced data."""
+    from sklearn.ensemble import RandomForestClassifier
+    return RandomForestClassifier(n_estimators=300, max_depth=3, min_samples_leaf=5,
+                                  class_weight="balanced", random_state=0, n_jobs=1)
+
+
+def _auc(y, scores) -> float:
+    from sklearn.metrics import roc_auc_score
+    return float(roc_auc_score(y, scores))
+
+
+def evaluate(X, y, groups, folds: int) -> tuple[float, float, str]:
+    """Out-of-fold AUC of the model and of the best single-feature rule, on the same grouped
+    splits (an item never sits in both train and test). The rule's feature and direction are
+    picked on each training fold only, so the comparison is fair. Returns
+    (model_auc, rule_auc, rule_description)."""
+    import numpy as np
+    from sklearn.model_selection import StratifiedGroupKFold
+    X, y, groups = np.asarray(X, float), np.asarray(y), np.asarray(groups)
+    model_aucs, rule_aucs, picked = [], [], []
+    for seed in CV_SEEDS:
+        cv = StratifiedGroupKFold(n_splits=folds, shuffle=True, random_state=seed)
+        m_oof, r_oof = np.zeros(len(y)), np.zeros(len(y))
+        for tr, te in cv.split(X, y, groups):
+            m_oof[te] = make_model().fit(X[tr], y[tr]).predict_proba(X[te])[:, 1]
+            best = (-1.0, 0, 1)
+            for j in range(X.shape[1]):
+                if len(set(X[tr, j])) < 2 or len(set(y[tr])) < 2:
+                    continue
+                a = _auc(y[tr], X[tr, j])
+                for sign, score in ((1, a), (-1, 1 - a)):
+                    if score > best[0]:
+                        best = (score, j, sign)
+            _, j, sign = best
+            r_oof[te] = sign * X[te, j]
+            picked.append((j, sign))
+        model_aucs.append(_auc(y, m_oof))
+        rule_aucs.append(_auc(y, r_oof))
+    j, sign = max(set(picked), key=picked.count)
+    rule = f"{'less' if sign < 0 else 'more'} {FEATURES[j]}"
+    return float(np.mean(model_aucs)), float(np.mean(rule_aucs)), rule
+
+
+def not_yet(rep: dict) -> str:
+    """Why a trained model's picks are hidden, in Spanish for Telegram and the dashboard."""
+    if not rep.get("beats_chance", rep.get("cv_auc", 0) >= MIN_AUC):
+        return "aún no supera al azar"
+    if rep.get("baseline_auc") is not None:
+        return f"aún no supera a la regla simple (AUC {rep['baseline_auc']})"
+    return "aún no supera al azar"
+
+
 def train(con) -> dict:
     X, y, last, groups = build_dataset(con, with_groups=True)
     days = con.execute("SELECT COUNT(*) FROM snapshot_runs").fetchone()[0] or         con.execute("SELECT COUNT(DISTINCT snap_date) FROM item_snapshots").fetchone()[0]
@@ -214,28 +276,24 @@ def train(con) -> dict:
                             f"has {len(y)}).")
     else:
         import joblib
-        from sklearn.model_selection import StratifiedGroupKFold, cross_val_score
-        from sklearn.neural_network import MLPClassifier
-        from sklearn.pipeline import make_pipeline
-        from sklearn.preprocessing import StandardScaler
 
-        model = make_pipeline(StandardScaler(),
-                              MLPClassifier(hidden_layer_sizes=(32, 16), alpha=1e-3,
-                                            max_iter=2000,
-                                            random_state=0))
-        # group by SKU: the same item appears once per day, and letting it sit in both the
-        # training and the test fold would make the AUC look better than it is
         folds = min(5, ready["positive_items"], ready["negative_items"])
-        cv = StratifiedGroupKFold(n_splits=folds, shuffle=True, random_state=0)
-        auc = cross_val_score(model, X, y, groups=groups, cv=cv, scoring="roc_auc").mean()
-        model.fit(X, y)
+        auc, base_auc, base_rule = evaluate(X, y, groups, folds)
+        model = make_model().fit(X, y)
         joblib.dump(model, MODEL_PATH)
-        reliable = bool(auc >= MIN_AUC)
-        report.update(trained=True, cv_auc=round(float(auc), 3), reliable=reliable,
-                      status=f"trained neural net on {len(y)} examples "
+        beats_chance = auc >= MIN_AUC
+        beats_rule = auc >= base_auc - 1e-9      # a tie with the rule is as good as the rule
+        reliable = bool(beats_chance and beats_rule)
+        why_not = ("" if reliable else
+                   f"; below {MIN_AUC}, picks not shown yet" if not beats_chance else
+                   f"; not better than the simple rule ({base_rule}, AUC {base_auc:.2f}), picks not shown yet")
+        report.update(trained=True, model=MODEL_NAME, cv_auc=round(float(auc), 3),
+                      baseline_auc=round(float(base_auc), 3), baseline_rule=base_rule,
+                      beats_chance=bool(beats_chance), beats_rule=bool(beats_rule), reliable=reliable,
+                      status=f"trained {MODEL_NAME} on {len(y)} examples "
                              f"({ready['positive_items']} items reached FL), AUC {auc:.2f} "
-                             f"(0.5 = coin flip, 1.0 = perfect)"
-                             + ("" if reliable else f"; below {MIN_AUC}, picks not shown yet"))
+                             f"(0.5 = coin flip, 1.0 = perfect); best simple rule {base_rule} "
+                             f"AUC {base_auc:.2f}" + why_not)
     REPORT_PATH.parent.mkdir(exist_ok=True)
     REPORT_PATH.write_text(json.dumps(report, indent=2))
     return report
