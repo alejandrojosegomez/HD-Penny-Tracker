@@ -170,7 +170,7 @@ def main() -> int:
         con = brain.connect()
         prog.step("Juntando listas de la comunidad")
         counts = community.collect(con)
-        prog.step("Buscando los que se extienden y entrenando la red")
+        prog.step("Buscando los que se extienden y entrenando el modelo")
         rep = brain.run_daily(con)
         prog.step("Generando el reporte")
         tg = build(con, counts, rep)
