@@ -44,7 +44,7 @@ def test_unchanged_report_is_not_rewritten(tmp_path, monkeypatch):
     assert row[0] == "TX,FL" and row[1] != "old"
 
 
-def test_trains_neural_net_on_synthetic_history(tmp_path, monkeypatch):
+def test_trains_model_on_synthetic_history(tmp_path, monkeypatch):
     con = _con(tmp_path, monkeypatch)
     random.seed(1)
     start = date(2026, 9, 1)
@@ -123,12 +123,12 @@ def test_training_cv_keeps_each_item_in_one_fold(tmp_path, monkeypatch):
             seen["ok"] = True
             yield tr, te
     monkeypatch.setattr(StratifiedGroupKFold, "split", spy)
-    test_trains_neural_net_on_synthetic_history(tmp_path, monkeypatch)
+    test_trains_model_on_synthetic_history(tmp_path, monkeypatch)
     assert seen.get("ok")
 
 
 def test_trains_on_day_15_with_few_examples_but_hides_a_coin_flip_model(tmp_path, monkeypatch):
-    """The real situation on day 15: ~7 items reached Florida. The network trains, but if its
+    """The real situation on day 15: ~7 items reached Florida. The model trains, but if its
     AUC is no better than chance its picks are not shown (they're still logged and scored)."""
     from brain import run
     con = _con(tmp_path, monkeypatch)
@@ -149,6 +149,6 @@ def test_trains_on_day_15_with_few_examples_but_hides_a_coin_flip_model(tmp_path
     rep["predictions"] = [(0.9, "1", "bag")]
     rep["reliable"] = False
     text = run.caption(con, {"pennyrecon": 1}, rep)
-    assert "aún no supera al azar" in text and "🔮" not in text
+    assert "aún no supera" in text and "🔮" not in text
     rep["reliable"] = True
     assert "🔮" in run.caption(con, {"pennyrecon": 1}, rep)

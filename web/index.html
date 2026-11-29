@@ -417,7 +417,7 @@ function stats(){
     tile('📦 Productos', fmt(data.products.length), 'en las listas de la comunidad') +
     tile('📍 En Florida', fmt(fl), 'reportados en los últimos 14 días') +
     tile('🔥 Extendiéndose', fmt(sp.length), sp[0] ? `top: +${sp[0].gain} estados en 7 días` : 'sin movimiento hoy') +
-    tile('🧠 Red neuronal', trained ? `AUC ${data.model.cv_auc}` : `${done}/${TARGET_DAYS}`,
+    tile('🧠 Modelo', trained ? `AUC ${data.model.cv_auc}` : `${done}/${TARGET_DAYS}`,
          trained ? 'entrenada, se reentrena cada día' : `días hasta el primer entrenamiento`);
 }
 

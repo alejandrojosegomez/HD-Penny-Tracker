@@ -135,15 +135,15 @@ def render(con, counts: dict, rep: dict) -> None:
     acc_line = accuracy_line(rep.get("accuracy") or {})
     fl = _fl(con)
     top = community.hottest(con, days=7, limit=10)
-    # an unreliable network still trains and gets scored, but its picks aren't shown
+    # an unreliable model still trains and gets scored, but its picks aren't shown
     preds = (rep.get("predictions") or []) if rep.get("reliable", True) else []
     src_ok = {k: v for k, v in counts.items() if not k.startswith("_")}
 
     if rep.get("trained") and rep.get("reliable", True):
-        state = f"🟢 Entrenada · AUC **{rep['cv_auc']}** con {rep['labeled']} ejemplos"
+        state = f"🟢 Entrenado · AUC **{rep['cv_auc']}** con {rep['labeled']} ejemplos"
     elif rep.get("trained"):
-        state = (f"🟠 Entrenada con pocos ejemplos · AUC **{rep['cv_auc']}** (aún no supera al azar; "
-                 f"sus predicciones se muestran cuando pase de {brain.MIN_AUC})")
+        state = (f"🟠 Entrenado con pocos ejemplos · AUC **{rep['cv_auc']}** ({brain.not_yet(rep)}; "
+                 f"sus predicciones se muestran cuando le gane al azar y a la regla simple)")
     elif rep.get("waiting_for") == "examples":
         state = (f"🟡 Esperando ejemplos · **{rep.get('positive_items', 0)} de {rep.get('items_needed', brain.MIN_PER_CLASS)}** "
                  f"productos llegaron a Florida (hacen falta {rep.get('items_needed', brain.MIN_PER_CLASS)} para entrenar)")
@@ -159,7 +159,7 @@ def render(con, counts: dict, rep: dict) -> None:
              "|:-:|:-:|:-:|:-:|:-:|",
              f"| **{total}** | **{new}** | **{hist[-1]['active'] if hist else 0}** "
              f"| **{hist[-1]['fl'] if hist else 0}** | **{hist[-1]['spread'] if hist else 0}** |", "",
-             f"**Red neuronal:** {state}", "", f"**{acc_line}**", ""]
+             f"**Modelo:** {state}", "", f"**{acc_line}**", ""]
     if preds:
         daily += ["## 🔮 Predicciones: llegarían a Florida pronto", ""] + _pred_table(preds) + [""]
     if spread:
@@ -197,7 +197,7 @@ def render(con, counts: dict, rep: dict) -> None:
             "|:-:|---|---|--:|--:|--:|--:|:-:|"]
     for i, h in enumerate(hist, 1):
         if i == len(hist) and trained:
-            st = f"🧠 entrenada · AUC {rep['cv_auc']}"
+            st = f"🧠 entrenado · AUC {rep['cv_auc']}"
         elif i >= TARGET_DAYS:
             st = "🧠 aprendiendo"
         else:
@@ -220,10 +220,11 @@ def render(con, counts: dict, rep: dict) -> None:
         rows.append(f"| {n} | {d} | {st} | | | | | |")
 
     if trained and rep.get("reliable", True):
-        head = f"🟢 **Red entrenada** · AUC {rep['cv_auc']}"
+        head = f"🟢 **Modelo entrenado** · AUC {rep['cv_auc']}"
     elif trained:
-        head = (f"🟠 **Red entrenada con pocos ejemplos** · AUC {rep['cv_auc']}. Todavía no supera al azar: "
-                f"sigue entrenando cada día y sus predicciones aparecen cuando pase de {brain.MIN_AUC}.")
+        head = (f"🟠 **Modelo entrenado con pocos ejemplos** · AUC {rep['cv_auc']}. Todavía {brain.not_yet(rep)}: "
+                f"sigue entrenando cada día y sus predicciones aparecen cuando le gane al azar "
+                f"(AUC {brain.MIN_AUC}) y a la regla simple.")
     elif rep.get("waiting_for") == "examples":
         need = rep.get("items_needed", brain.MIN_PER_CLASS)
         got = min(rep.get("positive_items", 0), need)
@@ -237,7 +238,7 @@ def render(con, counts: dict, rep: dict) -> None:
             head, "", acc_line, "",
             "## 📅 Registro diario", "", *rows, ""]
     if preds:
-        dash += ["## 🔮 Predicciones de la red", ""] + _pred_table(preds[:5]) + [""]
+        dash += ["## 🔮 Predicciones del modelo", ""] + _pred_table(preds[:5]) + [""]
     if spread:
         dash += ["## 🔥 Se están extendiendo (aún no en Florida)", ""] + _spread_table(spread[:5]) + [""]
     dash += ["<sub>Productos = total en la base · Nuevos = vistos por primera vez ese día · "
