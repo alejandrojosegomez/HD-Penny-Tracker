@@ -6,7 +6,7 @@
 |:-:|:-:|:-:|:-:|:-:|
 | **456** | **3** | **212** | **34** | **9** |
 
-**Red neuronal:** 🟠 Entrenada con pocos ejemplos · AUC **0.465** (aún no supera al azar; sus predicciones se muestran cuando pase de 0.6)
+**Modelo:** 🟠 Entrenado con pocos ejemplos · AUC **0.739** (aún no supera a la regla simple (AUC 0.838); sus predicciones se muestran cuando le gane al azar y a la regla simple)
 
 **🎯 Aciertos: se miden desde el 2026-12-01**
 
@@ -60,7 +60,7 @@
 | Fuente | Estado | Productos |
 |---|:-:|--:|
 | PennyRecon | ✅ | 308 |
-| Paydirt | ❌ falló |  |
+| Paydirt | ✅ | 299 |
 | Penny Pinchin' Mom | ✅ | 67 |
 
 <sub>Generado automáticamente por GitHub Actions. Los enlaces abren la búsqueda del SKU en homedepot.com.</sub>
