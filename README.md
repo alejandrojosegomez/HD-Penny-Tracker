@@ -23,7 +23,7 @@
 
 Once every morning (Florida) a GitHub Actions workflow (`.github/workflows/brain-daily.yml`) runs `python -m brain.run`. GitHub starts scheduled runs hours late, so the workflow has several schedules; the first one that starts after 5:00 AM Florida time runs (after a quick self-test) and the others stop, so there is one summary a day with no button to press. The "Run workflow" button only runs if today has not run yet (or with *force*).
 
-1. **Collect**: pulls the public Home Depot penny lists from PennyRecon, Paydirt and Penny Pinchin' Mom.
+1. **Collect**: pulls the public Home Depot penny lists from PennyRecon and Penny Pinchin' Mom (only sources whose terms allow automated reading; Paydirt and PennyCentral prohibit it). A source that fails is retried once before it is reported as an error.
 2. **Track**: records every item, which states reported it and when, and finds the items that are gaining states but haven't reached Florida yet.
 3. **Learn**: saves a daily snapshot. After 15 days of history a small model (a class-balanced random forest) starts predicting which items will reach Florida within 14 days, and it retrains every day. Its picks are only shown once it beats both chance and the best simple one-feature rule. Its hit rate is measured from 2026-12-01.
 4. **Report**: commits the results back to the repo ([brain/README.md](brain/README.md), [daily reports](brain/reports/README.md), [products.csv](brain/products.csv)) and sends the summary to Telegram.

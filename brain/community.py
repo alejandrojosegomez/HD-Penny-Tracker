@@ -5,16 +5,16 @@
 
 Sources (plain HTML, robots.txt allows these pages; fetched once a day):
   pennyrecon  - cards with SKU, internet #, retail, last seen, #reports, #states
-  paydirt     - weekly list as JSON-LD (name + SKU/UPC), dated
-  ppm         - Penny Pinchin' Mom list, "Name - SKU: 1003-951-328"
-PennyCentral and Hidden Clearances render with JavaScript; add their items with
-add_reports() (e.g. from a browser read) using source='pennycentral'/'hiddenclearances'.
+  ppm         - Penny Pinchin' Mom dated lists ("Name - SKU: 1003-951-328" or the SKU on the next line)
+Only sources whose terms allow automated reading are used. Paydirt (paydirt.gg) and
+PennyCentral prohibit scraping in their terms of service, so they are not read; Paydirt was
+dropped on 2026-11-29 and its rows purged (see purge_source). PennyCentral can be added if
+it grants permission.
 """
 from __future__ import annotations
 
 import argparse
 import html as htmllib
-import json
 import re
 import sqlite3
 import time
@@ -28,8 +28,6 @@ UA = {"User-Agent": "Mozilla/5.0 (personal penny tracker; 1 request/day per sour
 
 SOURCES = {
     "pennyrecon": "https://www.pennyrecon.com/",
-    # Paydirt's page loads this JSON itself; it holds the last ~4 weekly lists.
-    "paydirt": "https://paydirt.gg/penny/hd.json",
     "ppm": "https://pennypinchinmom.com/home-depot-penny-list/",
 }
 
@@ -110,69 +108,89 @@ def parse_pennyrecon(page: str, today: str) -> list[dict]:
     return out
 
 
-def parse_paydirt(page: str, today: str) -> list[dict]:
-    """Paydirt hd.json: {"weeks":[{"weekKey":"2026-11-09","sources":[..],"items":[...]}]}.
-    Falls back to the JSON-LD on the HTML page if given HTML."""
-    try:
-        data = json.loads(page)
-    except json.JSONDecodeError:
-        return _parse_paydirt_html(page, today)
-    out = []
-    for wk in data.get("weeks", []):
-        upstream = ",".join(wk.get("sources", []))
-        for it in wk.get("items", []):
-            ident = digits(it.get("sku")) or ""
-            upc = digits(it.get("upc")) or None
-            if not ident and not upc:
-                continue
-            inet = re.search(r"/(\d{9})(?:$|[/?])", it.get("url", ""))
-            out.append({
-                "sku": ident or f"upc:{upc}", "upc": upc,
-                "internet_number": inet[1] if inet else None,
-                "name": it.get("name"), "reported_at": wk.get("weekKey") or today,
-                "report_count": it.get("weeksOnList"),   # weeks on list, best proxy they publish
-                "states": None, "upstream": upstream,
-            })
-    return out
+PPM_HEADER = re.compile(r"Home Depot (?:Deals|Penny List) for (?:the week of )?(\d{1,2}/\d{1,2}/\d{4})")
+_PPM_SKU = r"\d{12,13}|\d{4}-\d{3}-\d{3}|\d{3}-\d{3}|\d{10}|\d{6}"   # 12-13 digits = a UPC barcode
+PPM_INLINE = re.compile(rf"^(?P<name>.{{5,200}}?)\s*[–-]?\s*SKU:?\s*(?P<sku>{_PPM_SKU})$")   # "Name – SKU: 1003-951-328"
+PPM_BARE = re.compile(rf"^(?:SKU:?\s*)?(?P<sku>{_PPM_SKU})$")                            # "1009-074-829" under the name
 
 
-def _parse_paydirt_html(page: str, today: str) -> list[dict]:
-    out = []
-    for block in re.findall(r'<script[^>]*application/ld\+json[^>]*>(.*?)</script>', page, re.S):
-        try:
-            data = json.loads(block)
-        except json.JSONDecodeError:
-            continue
-        if data.get("@type") != "ItemList" or "penny" not in data.get("name", "").lower():
-            continue
-        when = _parse_mdy(data.get("name", "")) or today
-        for el in data.get("itemListElement", []):
-            name = el.get("name", "")
-            m = re.search(r"\((SKU|UPC) ([\d-]+)\)\s*$", name)
-            if not m:
-                continue
-            ident = digits(m[2])
-            out.append({
-                "sku": ident if m[1] == "SKU" else f"upc:{ident}",
-                "upc": ident if m[1] == "UPC" else None,
-                "name": name[: m.start()].strip(),
-                "reported_at": when,
-            })
-    return out
+def _ppm_id(raw: str) -> dict:
+    """SKU digits, or a UPC (12-13 digits) stored as 'upc:<digits>' (the brain's UPC convention)."""
+    d = digits(raw)
+    return {"sku": f"upc:{d}", "upc": d} if len(d) >= 12 else {"sku": d}
+
+
+class LayoutChanged(ValueError):
+    """The page has a list we could not read: fail loudly instead of silently missing it."""
 
 
 def parse_ppm(page: str, today: str) -> list[dict]:
+    """Penny Pinchin' Mom: dated sections ("Home Depot Deals for 11/15/2026"), newest first.
+
+    Each item takes the date of the section it is in (older lists stay on the page and
+    must not look like new reports). Two item layouts are in use:
+      * "Name – SKU: 1003-951-328" on one line (older lists)
+      * the name on one line and the SKU alone on the next line, e.g. "215-583" (since 11/15/2026)
+    If the newest section yields no items the layout changed again: LayoutChanged is raised.
+    """
     text = htmllib.unescape(re.sub(r"<[^>]+>", "\n", page))
-    when = None
-    for d in re.findall(r"Home Depot (?:Deals|Penny List) for (\d{1,2}/\d{1,2}/\d{4})", text):
-        when = max(when or "", _parse_mdy(d) or "")
-    out = []
-    for m in re.finditer(r"([^\n]{5,200}?)\s*[–-]?\s*SKU:?\s*(\d{4}-\d{3}-\d{3}|\d{6})", text):
-        out.append({"sku": digits(m[2]), "name": m[1].strip(" –-"), "reported_at": when or today})
+    lines = [ln.strip() for ln in text.split("\n") if ln.strip()]
+    out: list[dict] = []
+    when = None                       # date of the current section; None before the first one
+    per_section: dict[str, int] = {}
+    newest = None
+    for i, ln in enumerate(lines):
+        h = PPM_HEADER.search(ln)
+        if h:
+            when = _parse_mdy(h[1])
+            if when:
+                per_section.setdefault(when, 0)
+                newest = max(newest or when, when)
+            continue
+        if when is None:
+            continue
+        m = PPM_INLINE.match(ln)
+        if m:
+            name, sku = m["name"], m["sku"]
+        else:
+            m = PPM_BARE.match(ln)
+            prev = lines[i - 1] if i else ""
+            if not m or PPM_HEADER.search(prev) or PPM_BARE.match(prev) or not 5 <= len(prev) <= 200:
+                continue
+            name, sku = prev, m["sku"]
+        out.append({**_ppm_id(sku), "name": name.strip(" –-"), "reported_at": when})
+        per_section[when] += 1
+    if newest is None:                # no dated sections at all: old single-list behaviour
+        for m in re.finditer(rf"([^\n]{{5,200}}?)\s*[–-]?\s*SKU:?\s*({_PPM_SKU})", text):
+            out.append({**_ppm_id(m[2]), "name": m[1].strip(" –-"), "reported_at": today})
+    elif per_section[newest] == 0:
+        raise LayoutChanged(f"the newest list ({newest}) has no items we can read - page layout may have changed")
     return out
 
 
-PARSERS = {"pennyrecon": parse_pennyrecon, "paydirt": parse_paydirt, "ppm": parse_ppm}
+def repair_dates(con: sqlite3.Connection, source: str, items: list[dict]) -> int:
+    """For every list date still on the page, removes this source's rows with that date whose
+    SKU is not in that list. Before 2026-11-23 every Penny Pinchin' Mom item (lists back to
+    July) was saved with the newest list's date of that day (9/28, later 11/15), which made old
+    items look freshly reported; the same run re-adds them with their real dates. Rows with
+    dates no longer on the page are left alone. Returns rows removed."""
+    by_date: dict[str, set[str]] = {}
+    for it in items:
+        by_date.setdefault(it["reported_at"], set()).add(it["sku"])
+    removed = 0
+    for when, keep in by_date.items():
+        marks = ",".join("?" for _ in keep)
+        cur = con.execute(f"DELETE FROM community_reports WHERE source=? AND reported_at=? AND sku NOT IN ({marks})",
+                          (source, when, *keep))
+        removed += cur.rowcount
+    con.commit()
+    return removed
+
+
+PARSERS = {"pennyrecon": parse_pennyrecon, "ppm": parse_ppm}
+# sources whose whole page is re-read every day with one date per list: rows wrongly dated
+# with the newest list date are repaired on every run (see repair_dates)
+DATED_SOURCES = {"ppm"}
 
 
 # ------------------------------------------------------------------ store ---
@@ -211,6 +229,51 @@ def add_reports(con: sqlite3.Connection, source: str, items: list[dict],
     return new
 
 
+RETRIES = 1          # one more try when a source fails (on 2026-11-29 Paydirt answered with no
+RETRY_WAIT = 30      # data at 6:58 AM and normal data later); a second failure is reported
+
+
+def fetch_items(name: str, url: str, today: str, retries: int = RETRIES, wait: float = RETRY_WAIT) -> list[dict]:
+    """Downloads and parses one source. A network error, an HTTP error, a page with 0 items
+    or an unreadable layout is retried once after `wait` seconds before it counts as a failure."""
+    last: Exception | None = None
+    for attempt in range(retries + 1):
+        if attempt:
+            print(f"[community] {name}: {last} - trying again in {wait:.0f}s")
+            time.sleep(wait)
+        try:
+            r = requests.get(url, headers=UA, timeout=30)
+            r.raise_for_status()
+            items = PARSERS[name](r.text, today)
+            if not items:
+                raise ValueError("0 items parsed - page layout may have changed")
+            return items
+        except Exception as e:
+            last = e
+    raise type(last)(f"{last} (after {retries + 1} tries)") if isinstance(last, ValueError) else last
+
+
+def purge_source(con: sqlite3.Connection, source: str) -> dict[str, int]:
+    """Removes everything a dropped source contributed: its reports, plus the daily snapshots
+    and logged predictions of items that no other source has reported. Items that other
+    sources also reported keep their snapshots (they were what the brain knew on that day)."""
+    before = {r[0] for r in con.execute("SELECT DISTINCT sku FROM community_reports")}
+    reports = con.execute("DELETE FROM community_reports WHERE source=?", (source,)).rowcount
+    after = {r[0] for r in con.execute("SELECT DISTINCT sku FROM community_reports")}
+    gone = sorted(before - after)
+    snaps = preds = 0
+    tables = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    for i in range(0, len(gone), 500):
+        chunk = gone[i:i + 500]
+        marks = ",".join("?" for _ in chunk)
+        if "item_snapshots" in tables:
+            snaps += con.execute(f"DELETE FROM item_snapshots WHERE sku IN ({marks})", chunk).rowcount
+        if "predictions" in tables:
+            preds += con.execute(f"DELETE FROM predictions WHERE sku IN ({marks})", chunk).rowcount
+    con.commit()
+    return {"reports": reports, "items": len(gone), "snapshots": snaps, "predictions": preds}
+
+
 def collect(con: sqlite3.Connection | None = None, sources=SOURCES) -> dict[str, int]:
     con = con or connect()
     today = date.today().isoformat()
@@ -218,11 +281,11 @@ def collect(con: sqlite3.Connection | None = None, sources=SOURCES) -> dict[str,
     counts = {}
     for name, url in sources.items():
         try:
-            r = requests.get(url, headers=UA, timeout=30)
-            r.raise_for_status()
-            items = PARSERS[name](r.text, today)
-            if not items:
-                raise ValueError("0 items parsed - page layout may have changed")
+            items = fetch_items(name, url, today)
+            if name in DATED_SOURCES:
+                fixed = repair_dates(con, name, items)
+                if fixed:
+                    print(f"[community] {name}: removed {fixed} rows saved with the wrong list date")
             add_reports(con, name, items, url)
             counts[name] = len(items)
             con.execute("INSERT INTO collect_runs (source, ran_at, status, items) VALUES (?,?,?,?)",
