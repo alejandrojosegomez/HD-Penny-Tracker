@@ -80,3 +80,5 @@ id,source,ran_at,status,items,error
 79,pennyrecon,2026-11-29T16:42:32,ok,308,
 80,paydirt,2026-11-29T16:42:34,ok,299,
 81,ppm,2026-11-29T16:42:38,ok,67,
+82,pennyrecon,2026-11-30T08:45:01,ok,307,
+83,ppm,2026-11-30T08:45:04,ok,83,
