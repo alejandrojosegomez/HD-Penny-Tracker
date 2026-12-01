@@ -82,3 +82,5 @@ id,source,ran_at,status,items,error
 81,ppm,2026-11-29T16:42:38,ok,67,
 82,pennyrecon,2026-11-30T08:45:01,ok,307,
 83,ppm,2026-11-30T08:45:04,ok,83,
+84,pennyrecon,2026-12-01T10:30:26,ok,307,
+85,ppm,2026-12-01T10:30:29,ok,83,

@@ -1,20 +1,20 @@
 {
   "trained": true,
-  "snapshot_days": 16,
-  "labeled": 317,
-  "positives": 13,
+  "snapshot_days": 17,
+  "labeled": 514,
+  "positives": 18,
   "waiting_for": null,
   "positive_items": 7,
-  "negative_items": 192,
+  "negative_items": 204,
   "items_needed": 5,
   "days_needed": 15,
-  "updated": "2026-11-30T08:45:07",
+  "updated": "2026-12-01T10:30:31",
   "model": "random forest",
-  "cv_auc": 0.82,
-  "baseline_auc": 0.72,
+  "cv_auc": 0.809,
+  "baseline_auc": 0.793,
   "baseline_rule": "more n_states",
   "beats_chance": true,
   "beats_rule": true,
   "reliable": true,
-  "status": "trained random forest on 317 examples (7 items reached FL), AUC 0.82 (0.5 = coin flip, 1.0 = perfect); best simple rule more n_states AUC 0.72"
+  "status": "trained random forest on 514 examples (7 items reached FL), AUC 0.81 (0.5 = coin flip, 1.0 = perfect); best simple rule more n_states AUC 0.79"
 }
