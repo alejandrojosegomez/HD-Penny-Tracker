@@ -2,9 +2,9 @@
 
 Se actualiza solo una vez al día por la mañana (Florida) y te manda el resumen por Telegram.
 
-🟢 **Modelo entrenado** · AUC 0.809
+🟠 **Modelo entrenado con pocos ejemplos** · AUC 0.832. Todavía aún no supera a la regla simple (AUC 0.857): sigue entrenando cada día y sus predicciones aparecen cuando le gane al azar (AUC 0.6) y a la regla simple.
 
-🎯 Aciertos: extendiéndose 2/10 (20%) · al azar 2%
+🎯 Aciertos: extendiéndose 5/20 (25%) · al azar 3%
 
 ## 📅 Registro diario
 
@@ -26,27 +26,18 @@ Se actualiza solo una vez al día por la mañana (Florida) y te manda el resumen
 | 14 | 2026-11-28 | ✅ listo | 346 | 0 | 32 | 11 | [ver](reports/2026/11/2026-11-28.md) |
 | 15 | 2026-11-29 | 🧠 aprendiendo | 349 | 3 | 34 | 9 | [ver](reports/2026/11/2026-11-29.md) |
 | 16 | 2026-11-30 | 🧠 aprendiendo | 406 | 57 | 36 | 12 | [ver](reports/2026/11/2026-11-30.md) |
-| 17 | 2026-12-01 | 🧠 entrenado · AUC 0.809 | 406 | 0 | 33 | 8 | [ver](reports/2026/12/2026-12-01.md) |
-| 18 | 2026-12-02 | `██████████` 🔄 en progreso | | | | | |
-
-## 🔮 Predicciones del modelo
-
-| # | Probabilidad de llegar a FL (14 días) | Producto | SKU |
-|--:|---|---|---|
-| 1 | `███████░░░` **71%** | [Paige Semi Professional Single Handle Pull-Down Kitchen Fauc…](https://www.homedepot.com/s/1014896259) | `1014896259` |
-| 2 | `███████░░░` **70%** | [MAX Alkaline AAA Batteries, 30 Pack](https://www.homedepot.com/s/1002580883) | `1002580883` |
-| 3 | `███████░░░` **67%** | [Wayne Canyon Oak 12 MIL x 7 in. W x 48 in. L Waterproof Clic…](https://www.homedepot.com/s/1012697616) | `1012697616` |
-| 4 | `███████░░░` **66%** | [9 in. 6/9 TPI AMPED Demo Demon Carbide Teeth Reciprocating S…](https://www.homedepot.com/s/1013121027) | `1013121027` |
-| 5 | `██████░░░░` **58%** | [28 in.-48 in. Single Curtain Rod in Brushed Nickel with Squa…](https://www.homedepot.com/s/1004482542) | `1004482542` |
+| 17 | 2026-12-01 | 🧠 aprendiendo | 406 | 0 | 33 | 8 | [ver](reports/2026/12/2026-12-01.md) |
+| 18 | 2026-12-02 | 🧠 entrenado · AUC 0.832 | 421 | 15 | 32 | 9 | [ver](reports/2026/12/2026-12-02.md) |
+| 19 | 2026-12-03 | `██████████` 🔄 en progreso | | | | | |
 
 ## 🔥 Se están extendiendo (aún no en Florida)
 
 | # | Producto | SKU | Estados ganados (7 días) | Estados | Reportes |
 |--:|---|---|:-:|--:|--:|
-| 1 | [ONE+ HP 18V Cordless Pet Stick Vacuum Cleaner Kit with 4.0 A…](https://www.homedepot.com/s/1007473601) | `1007473601` | **+4** | 13 | 29 |
-| 2 | [Alberson Collection 4-Light Brushed Nickel LED Vanity Light …](https://www.homedepot.com/s/1001514599) | `1001514599` | **+2** | 6 | 6 |
-| 3 | [MAX Alkaline AAA Batteries, 30 Pack](https://www.homedepot.com/s/1002580883) | `1002580883` | **+2** | 3 | 3 |
-| 4 | [Paige Semi Professional Single Handle Pull-Down Kitchen Fauc…](https://www.homedepot.com/s/1014896259) | `1014896259` | **+2** | 3 | 3 |
-| 5 | [9 in. 6/9 TPI AMPED Demo Demon Carbide Teeth Reciprocating S…](https://www.homedepot.com/s/1013121027) | `1013121027` | **+1** | 2 | 3 |
+| 1 | [Paige Semi Professional Single Handle Pull-Down Kitchen Fauc…](https://www.homedepot.com/s/1014896259) | `1014896259` | **+3** | 4 | 5 |
+| 2 | [ONE+ HP 18V Cordless Pet Stick Vacuum Cleaner Kit with 4.0 A…](https://www.homedepot.com/s/1007473601) | `1007473601` | **+2** | 14 | 31 |
+| 3 | [Alberson Collection 4-Light Brushed Nickel LED Vanity Light …](https://www.homedepot.com/s/1001514599) | `1001514599` | **+2** | 6 | 6 |
+| 4 | [MAX Alkaline AAA Batteries, 30 Pack](https://www.homedepot.com/s/1002580883) | `1002580883` | **+2** | 3 | 3 |
+| 5 | [12 in. Rough in Two-Piece 1.0 GPF/1.28 GPF Dual Flush Round …](https://www.homedepot.com/s/485194) | `485194` | **+1** | 4 | 5 |
 
 <sub>Productos = total en la base · Nuevos = vistos por primera vez ese día · En FL = activos reportados en Florida · Extendiéndose = sin FL todavía pero ganando estados en los últimos 7 días · Aciertos = cuántas de esas listas llegaron a Florida en 14 días. Datos para Excel: [products.csv](products.csv) · Todos los reportes: [reports/](reports/README.md)</sub>
