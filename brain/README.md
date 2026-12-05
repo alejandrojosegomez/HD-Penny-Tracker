@@ -2,9 +2,9 @@
 
 Se actualiza solo una vez al día por la mañana (Florida) y te manda el resumen por Telegram.
 
-🟠 **Modelo entrenado con pocos ejemplos** · AUC 0.807. Todavía aún no supera a la regla simple (AUC 0.877): sigue entrenando cada día y sus predicciones aparecen cuando le gane al azar (AUC 0.6) y a la regla simple.
+🟠 **Modelo entrenado con pocos ejemplos** · AUC 0.79. Todavía aún no supera a la regla simple (AUC 0.886): sigue entrenando cada día y sus predicciones aparecen cuando le gane al azar (AUC 0.6) y a la regla simple.
 
-🎯 Aciertos: extendiéndose 11/40 (28%) · al azar 2%
+🎯 Aciertos: extendiéndose 14/50 (28%) · al azar 2%
 
 ## 📅 Registro diario
 
@@ -29,8 +29,9 @@ Se actualiza solo una vez al día por la mañana (Florida) y te manda el resumen
 | 17 | 2026-12-01 | 🧠 aprendiendo | 406 | 0 | 33 | 8 | [ver](reports/2026/12/2026-12-01.md) |
 | 18 | 2026-12-02 | 🧠 aprendiendo | 421 | 15 | 32 | 9 | [ver](reports/2026/12/2026-12-02.md) |
 | 19 | 2026-12-03 | 🧠 aprendiendo | 424 | 3 | 28 | 13 | [ver](reports/2026/12/2026-12-03.md) |
-| 20 | 2026-12-04 | 🧠 entrenado · AUC 0.807 | 427 | 3 | 30 | 13 | [ver](reports/2026/12/2026-12-04.md) |
-| 21 | 2026-12-05 | `██████████` 🔄 en progreso | | | | | |
+| 20 | 2026-12-04 | 🧠 aprendiendo | 427 | 3 | 30 | 13 | [ver](reports/2026/12/2026-12-04.md) |
+| 21 | 2026-12-05 | 🧠 entrenado · AUC 0.79 | 428 | 1 | 29 | 13 | [ver](reports/2026/12/2026-12-05.md) |
+| 22 | 2026-12-06 | `██████████` 🔄 en progreso | | | | | |
 
 ## 🔥 Se están extendiendo (aún no en Florida)
 
@@ -38,8 +39,8 @@ Se actualiza solo una vez al día por la mañana (Florida) y te manda el resumen
 |--:|---|---|:-:|--:|--:|
 | 1 | [4000 sq. ft. Poly Base Oscillating Sprinkler](https://www.homedepot.com/s/1010028537) | `1010028537` | **+6** | 8 | 11 |
 | 2 | [Paige Semi Professional Single Handle Pull-Down Kitchen Fauc…](https://www.homedepot.com/s/1014896259) | `1014896259` | **+4** | 5 | 7 |
-| 3 | [9 in. 8 TPI Steel Demon AMPED Carbide Reciprocating Saw Blad…](https://www.homedepot.com/s/1013121020) | `1013121020` | **+3** | 7 | 8 |
-| 4 | [4500 sq. ft. Turbo Oscillating Sprinkler](https://www.homedepot.com/s/1010096155) | `1010096155` | **+3** | 4 | 4 |
-| 5 | [ONE+ HP 18V Cordless Pet Stick Vacuum Cleaner Kit with 4.0 A…](https://www.homedepot.com/s/1007473601) | `1007473601` | **+2** | 14 | 31 |
+| 3 | [4500 sq. ft. Turbo Oscillating Sprinkler](https://www.homedepot.com/s/1010096155) | `1010096155` | **+4** | 5 | 5 |
+| 4 | [ONE+ HP 18V Cordless Pet Stick Vacuum Cleaner Kit with 4.0 A…](https://www.homedepot.com/s/1007473601) | `1007473601` | **+3** | 15 | 33 |
+| 5 | [9 in. 8 TPI Steel Demon AMPED Carbide Reciprocating Saw Blad…](https://www.homedepot.com/s/1013121020) | `1013121020` | **+3** | 7 | 8 |
 
 <sub>Productos = total en la base · Nuevos = vistos por primera vez ese día · En FL = activos reportados en Florida · Extendiéndose = sin FL todavía pero ganando estados en los últimos 7 días · Aciertos = cuántas de esas listas llegaron a Florida en 14 días. Datos para Excel: [products.csv](products.csv) · Todos los reportes: [reports/](reports/README.md)</sub>
