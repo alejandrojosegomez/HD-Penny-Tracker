@@ -94,3 +94,5 @@ id,source,ran_at,status,items,error
 93,ppm,2026-12-05T07:00:31,ok,29,
 94,pennyrecon,2026-12-06T06:57:46,ok,323,
 95,ppm,2026-12-06T06:57:48,ok,29,
+96,pennyrecon,2026-12-07T08:31:00,ok,323,
+97,ppm,2026-12-07T08:31:02,ok,29,
