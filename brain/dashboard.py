@@ -222,7 +222,7 @@ def render(con, counts: dict, rep: dict) -> None:
     if trained and rep.get("reliable", True):
         head = f"🟢 **Modelo entrenado** · AUC {rep['cv_auc']}"
     elif trained:
-        head = (f"🟠 **Modelo entrenado con pocos ejemplos** · AUC {rep['cv_auc']}. Todavía {brain.not_yet(rep)}: "
+        head = (f"🟠 **Modelo entrenado con pocos ejemplos** · AUC {rep['cv_auc']}. {brain.not_yet(rep)[0].upper()}{brain.not_yet(rep)[1:]}: "
                 f"sigue entrenando cada día y sus predicciones aparecen cuando le gane al azar "
                 f"(AUC {brain.MIN_AUC}) y a la regla simple.")
     elif rep.get("waiting_for") == "examples":

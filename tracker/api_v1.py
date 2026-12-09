@@ -19,6 +19,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, R
 from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, Field
 
+from .providers.registry import DEFAULT as DEFAULT_PROVIDER
 from . import __version__
 from . import settings as settings_mod
 from . import storage as storage_mod
@@ -239,7 +240,7 @@ def v1_health():
     except Exception:
         db_ok = "error"
     return V1Health(status="ok" if db_ok == "ok" else "degraded", version=__version__, database=db_ok,
-                    database_mode=s.database_mode, price_provider=os.getenv("PRICE_PROVIDER", "hd_direct"),
+                    database_mode=s.database_mode, price_provider=os.getenv("PRICE_PROVIDER", DEFAULT_PROVIDER),
                     scrape_enabled=s.scrape_enabled, api_keys_configured=bool(settings_mod.api_keys()),
                     last_successful_collection=last, time=datetime.now(UTC).isoformat(timespec="seconds"))
 
@@ -363,11 +364,9 @@ def v1_collect(body: V1CollectIn, bg: BackgroundTasks):
     from .collector import jobs
     from .collector.engine import TargetError, _valid_number, resolve_stores
     from .providers import available, get_provider
-    name = (body.provider or os.getenv("PRICE_PROVIDER", "hd_direct")).strip().lower()
+    name = (body.provider or os.getenv("PRICE_PROVIDER", DEFAULT_PROVIDER)).strip().lower()
     if name not in available():
         raise HTTPException(400, f"unknown provider {name!r}; choose one of {available()}")
-    if name == "hd_direct" and not settings_mod.settings.scrape_enabled:
-        raise HTTPException(409, "hd_direct is off (SCRAPE_ENABLED=false); choose another provider")
     db = _db()
     try:
         resolve_stores(db, body.stores)

@@ -27,6 +27,5 @@ __pycache__/
 .pytest_cache/
 .venv/
 venv/
-.playwright/
 .vscode/
 .idea/

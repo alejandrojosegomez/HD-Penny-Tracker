@@ -14,7 +14,7 @@ builds the same `Observation`, so alerts and scoring don't care where a price ca
 | `price`, `original_price` | rounded to cents, never negative |
 | `stock` | units on the shelf, or `None` if unknown |
 | `availability` | `in_stock`, `out_of_stock`, `limited` or `unknown` |
-| `source` | provider name (`manual`, `sample`, `licensed_api`, `hd_direct`) |
+| `source` | provider name (`manual`, `sample`, `licensed_api`, `mock`) |
 | `observed_at` | ISO time; defaults to now |
 | `name`, `sku`, `upc`, `model`, `brand`, `description`, `image_url`, `product_url` | optional product details |
 | `extra` | anything else worth keeping; stored in `price_history.raw` |
@@ -44,8 +44,9 @@ Optional attributes the collector reads: `mocked`, `cache_allowed`, `capabilitie
   lookups for this use, and check its real coverage of your stores. Then implement
   `_request()` and `_normalize()`, put the key in `.env` as `PRICE_API_KEY`, and add a
   test with a saved fake response.
-- **`hd_direct.py`**: wraps the original `tracker/hd_client.py`. Home Depot's Akamai Bot
-  Manager blocks it; blocks are reported as `access_denied`.
+
+The original direct Home Depot client (`hd_client.py`, `hd_direct.py`) was removed: Home Depot's
+bot protection blocks it, and getting around that is out of scope (below).
 
 ## Out of scope
 

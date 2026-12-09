@@ -12,7 +12,6 @@
   run                                                start the scheduler (worker)
   serve                                              start the dashboard
   test-telegram                                      send a test message
-  session                                            force a fresh browser session
   status                                             last runs + counts
 """
 from __future__ import annotations
@@ -56,7 +55,7 @@ def main() -> None:
     j = sub.add_parser("jobs"); j.add_argument("--limit", type=int, default=10)
     d = sub.add_parser("detect"); d.add_argument("--no-send", action="store_true")
     sub.add_parser("community"); sub.add_parser("run"); sub.add_parser("serve")
-    sub.add_parser("test-telegram"); sub.add_parser("session"); sub.add_parser("status")
+    sub.add_parser("test-telegram"); sub.add_parser("status")
     args = ap.parse_args()
 
     if args.cmd == "add":
@@ -87,8 +86,6 @@ def main() -> None:
         from .notify import send
         from .providers import get_provider
         provider = get_provider(args.provider)
-        if provider.name == "hd_direct" and not settings.scrape_enabled:
-            sys.exit("hd_direct is off (SCRAPE_ENABLED=false). Pick another provider with --provider.")
         res = run_collection(internet_numbers=args.product, skus=args.sku, stores=args.store,
                              provider=provider, trigger="cli", limit=args.limit,
                              notify=send)
@@ -118,10 +115,6 @@ def main() -> None:
     elif args.cmd == "test-telegram":
         from .notify import test_message
         print("sent" if test_message() else "failed (check TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID)")
-    elif args.cmd == "session":
-        from .session import get_session
-        s = get_session(force=True)
-        print(f"session ok: {len(s.cookies)} cookies, UA={s.user_agent[:60]}...")
     elif args.cmd == "status":
         from .storage import get_storage
         db = get_storage()

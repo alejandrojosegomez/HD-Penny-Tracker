@@ -28,13 +28,6 @@ def _env_int(name: str, default: int) -> int:
         return default
 
 
-def _env_float(name: str, default: float) -> float:
-    try:
-        return float(_env(name, str(default)))
-    except ValueError:
-        return default
-
-
 @dataclass
 class Store:
     store_id: str
@@ -54,11 +47,8 @@ class Settings:
     telegram_token: str = _env("TELEGRAM_BOT_TOKEN") or _env("TELEGRAM_TOKEN")
     telegram_chat_id: str = _env("TELEGRAM_CHAT_ID")
 
-    delay_min: float = _env_float("REQUEST_DELAY_MIN", 2.0)
-    delay_max: float = _env_float("REQUEST_DELAY_MAX", 4.0)
-    headless: bool = _env("HEADLESS", "true").lower() != "false"
-    # false = Home Depot is blocking the scraper: no automatic scrapes, prices are entered by hand
-    scrape_enabled: bool = _env("SCRAPE_ENABLED", "true").lower() != "false"
+    # automatic collection through PRICE_PROVIDER; off unless a permitted provider is set up
+    scrape_enabled: bool = _env("SCRAPE_ENABLED", "false").lower() in ("true", "1", "yes")
     scrape_every_hours: int = _env_int("SCRAPE_EVERY_HOURS", 4)
     community_hour: int = _env_int("COMMUNITY_HOUR", 7)
     community_max: int = _env_int("COMMUNITY_MAX", 60)
@@ -70,7 +60,6 @@ class Settings:
     web_host: str = _env("WEB_HOST", "0.0.0.0")
     web_port: int = _env_int("WEB_PORT", 8000)
 
-    session_file: Path = DATA_DIR / "session.json"
     stores: list[Store] = field(default_factory=list)
     seasonal_categories: list[str] = field(default_factory=list)
 

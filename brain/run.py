@@ -5,12 +5,12 @@
 
 Writes (and the workflow commits back to the repo):
   brain/state/*.csv               community reports, daily snapshots, logged picks
-  brain/state/model.joblib        the trained model (once there is enough data)
   brain/state/model_report.json   last training report
+  brain/products.csv              one row per product (Excel / Sheets)
+(brain/state/model.joblib is retrained every run and not committed.)
   brain/README.md                 dashboard (see dashboard.py)
   brain/reports/YYYY/MM/DATE.md   the day's analysis report
   brain/reports/LATEST.md         copy of the newest report
-  brain/predictions.csv           today's ranked predictions (for other components to read)
 """
 from __future__ import annotations
 
@@ -180,12 +180,6 @@ def main() -> int:
     except Exception as e:
         prog.finish(f"❌ La actualización falló: {type(e).__name__}: {str(e)[:200]}", ok=False)
         raise
-    with open(ROOT / "predictions.csv", "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow(["date", "probability_fl_14d", "sku", "name"])
-        for p, s, n in rep.get("predictions") or []:
-            w.writerow([date.today().isoformat(), round(p, 4), s, n])
-
     print(tg)
     sent = True
     if not args.no_send:

@@ -1,24 +1,24 @@
 # HD Penny Intelligence Platform
 
 The collection engine and the authenticated API that sit on top of HD Penny Tracker. They
-extend the tracker; they don't replace it. The dashboard, manual price entry, scoring,
-Telegram alerts and the Penny Brain work as before.
+extend the tracker; they don't replace it. The store tracker is paused (it needs prices from
+store visits), so none of this feeds the daily Penny Brain, which only reads community lists.
 
 ```
  providers (adapters)          collector                    storage                 readers
  ─────────────────────         ──────────────────           ─────────────           ────────────────────
  mock      (fake data)  ─┐     products × stores            price_history  ───────▶ dashboard  /api/*
  sample    (fixtures)   ─┼──▶  budget → cache → fetch  ──▶  products               /v1 API (X-API-Key)
- licensed_api (stub)    ─┤     → validate → save            collection_jobs        Telegram (detect.py)
- hd_direct (blocked)    ─┘     (one write path)             provider_errors…       Penny Brain (own data)
+ licensed_api (stub)    ─┘     → validate → save            collection_jobs        Telegram (detect.py)
+                               (one write path)             provider_errors…
                                      ▲
  manual entry / POST /v1/observations┘  (same save_observation, same validation rules)
 ```
 
 > **Live data status:** no live data source is connected. `mock` and `sample` return made-up
 > data (stored with `"mocked": true`); `licensed_api` is an empty integration point that refuses
-> every request until a vendor is configured; `hd_direct` is blocked by Home Depot. Real prices
-> today come only from manual entry. See [Connecting a live source](#connecting-a-permitted-live-source).
+> every request until a vendor is configured. The old direct Home Depot client was removed:
+> Home Depot's bot protection blocks it and this project does not get around that. See [Connecting a live source](#connecting-a-permitted-live-source).
 
 ---
 
@@ -32,7 +32,7 @@ Telegram alerts and the Penny Brain work as before.
 | `tracker/collector/cache.py` | Short-lived answer cache, **only** for providers that declare `cache_allowed = True`. |
 | `tracker/collector/jobs.py` | `collection_jobs` and `provider_errors` tables. |
 | `tracker/collector/monitor.py` | The monitoring snapshot used by the dashboard and `/v1/monitoring`. |
-| `tracker/providers/` | Adapter interface (`base.py`), registry, and the adapters: `mock`, `sample`, `licensed_api`, `hd_direct`. |
+| `tracker/providers/` | Adapter interface (`base.py`), registry, and the adapters: `mock`, `sample`, `licensed_api`. |
 | `tracker/providers/save.py` | `save_observation()`: the **only** function that writes price rows. Ignores exact re-sends. |
 | `tracker/api_v1.py` | The `/v1` API (mounted on the existing FastAPI app in `tracker/web.py`). |
 | `web/index.html` | Dashboard; new **📈 Monitoreo** view under *Sistema*. |
@@ -52,7 +52,7 @@ Copy `.env.example` to `.env`. The new settings:
 | Variable | Default | Meaning |
 |---|---|---|
 | `API_KEYS` | *(empty)* | `name:key,name2:key2`. Keys ≥ 16 characters. Empty = `/v1` answers 503 (except `/v1/health`). The name becomes the `source` of what that key submits. |
-| `PRICE_PROVIDER` | `hd_direct` | Default provider: `mock`, `sample`, `licensed_api`, `hd_direct`. |
+| `PRICE_PROVIDER` | `licensed_api` | Default provider: `licensed_api`, `sample`, `mock`. |
 | `COLLECTOR_MAX_PER_MINUTE` | `30` | Requests per minute per provider. When full, the collector **waits**. `0` = none. |
 | `COLLECTOR_MAX_PER_DAY` | `2000` | Requests per UTC day per provider. When used up, the job **stops** and a Telegram notice is sent. |
 | `COLLECTOR_CACHE_TTL_MINUTES` | `60` | Reuse a cached answer this long (only providers that allow caching). `0` = off. |
@@ -64,8 +64,8 @@ Copy `.env.example` to `.env`. The new settings:
 | `PRICE_API_CAPABILITIES` | *(empty)* | What the vendor was **verified** to return: `store_level_price,clearance_price,inventory,sku_lookup`. |
 | `PRICE_API_CACHE_ALLOWED` | `false` | `true` only if the vendor's terms allow caching. |
 
-`SCRAPE_ENABLED=false` (the current mode) keeps the **schedule** off and blocks `hd_direct`
-everywhere. You can still run jobs by hand with `mock`, `sample` or a configured `licensed_api`.
+`SCRAPE_ENABLED=false` (the default) keeps the **schedule** off. You can still run jobs by hand
+with `mock`, `sample` or a configured `licensed_api`.
 
 ---
 
@@ -182,7 +182,7 @@ POST /v1/collect
 ```
 
 All fields are optional (empty = everything with `PRICE_PROVIDER`). `400` for an unknown
-provider, store or malformed internet number; `409` for `hd_direct` while `SCRAPE_ENABLED=false`.
+provider, store or malformed internet number.
 Then poll `GET /v1/jobs/{job_id}`.
 
 ---

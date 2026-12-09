@@ -8,8 +8,10 @@ from brain import community, purge
 
 
 def test_only_sources_that_allow_automated_reading():
-    assert set(community.SOURCES) == {"pennyrecon", "ppm"} == set(community.PARSERS)
-    assert not any("paydirt" in u or "pennycentral" in u for u in community.SOURCES.values())
+    assert set(community.SOURCES) == {"pennyrecon"} == set(community.PARSERS)
+    banned = ("paydirt", "pennycentral", "pennypinchinmom", "scouter", "endless.page", "homedepot.com")
+    assert not any(b in u for u in [*community.SOURCES.values(), *community.FALLBACK_URLS.values()]
+                   for b in banned)
 
 
 class _Resp:
@@ -21,12 +23,15 @@ class _Resp:
             raise community.requests.HTTPError(f"HTTP {self.status}")
 
 
-GOOD = "<h2>Home Depot Deals for 11/15/2026</h2><p>Grill Thermometer</p><p>527-997</p>"
+GOOD = '[{"sku": "527997", "name": "Grill Thermometer", "lastSeenAt": "2026-11-28T15:00:00Z"}]'
+URL = "https://example.invalid/items.json"
 
 
 @pytest.fixture()
 def net(monkeypatch):
-    """Queue of responses for requests.get; sleeps are recorded instead of waited."""
+    """Queue of responses for requests.get; sleeps are recorded instead of waited.
+    No fallback URL, so the retry tests see only the main URL."""
+    monkeypatch.setattr(community, "FALLBACK_URLS", {})
     queue, waits = [], []
     monkeypatch.setattr(community.requests, "get", lambda *a, **k: queue.pop(0))
     monkeypatch.setattr(community.time, "sleep", waits.append)
@@ -36,7 +41,7 @@ def net(monkeypatch):
 def test_a_failed_source_is_retried_once(net):
     queue, waits = net
     queue += [_Resp("<html>temporary error page</html>"), _Resp(GOOD)]
-    items = community.fetch_items("ppm", "https://example.invalid/", "2026-11-29")
+    items = community.fetch_items("pennyrecon", URL, "2026-11-29")
     assert [i["sku"] for i in items] == ["527997"]
     assert waits == [community.RETRY_WAIT]
 
@@ -44,7 +49,7 @@ def test_a_failed_source_is_retried_once(net):
 def test_http_errors_are_retried_too(net):
     queue, waits = net
     queue += [_Resp("", 503), _Resp(GOOD)]
-    assert community.fetch_items("ppm", "https://example.invalid/", "2026-11-29")
+    assert community.fetch_items("pennyrecon", URL, "2026-11-29")
     assert waits == [community.RETRY_WAIT]
 
 
@@ -52,8 +57,8 @@ def test_two_failures_mark_the_source_as_failed(net, tmp_path):
     queue, waits = net
     queue += [_Resp("<html>nothing</html>"), _Resp("<html>still nothing</html>")]
     con = community.connect(tmp_path / "t.db")
-    counts = community.collect(con, {"ppm": "https://example.invalid/"})
-    assert counts["ppm"] == -1
+    counts = community.collect(con, {"pennyrecon": URL})
+    assert counts["pennyrecon"] == -1
     err = con.execute("SELECT error FROM collect_runs").fetchone()[0]
     assert "after 2 tries" in err
     assert waits[0] == community.RETRY_WAIT            # then the usual 2 s between sources
@@ -63,7 +68,7 @@ def test_a_source_that_works_first_time_is_asked_once(net, tmp_path):
     queue, waits = net
     queue += [_Resp(GOOD)]
     con = community.connect(tmp_path / "t.db")
-    assert community.collect(con, {"ppm": "https://example.invalid/"})["ppm"] == 1
+    assert community.collect(con, {"pennyrecon": URL})["pennyrecon"] == 1
     assert community.RETRY_WAIT not in waits and queue == []
 
 
@@ -141,8 +146,9 @@ def test_pennyrecon_html_still_parses_as_the_fallback():
     assert (it["sku"], it["reported_at"], it["report_count"], it["states"]) == ("168674", "2026-12-08", 159, "FL,TX")
 
 
-def test_fallback_url_is_used_when_the_data_file_fails(net):
+def test_fallback_url_is_used_when_the_data_file_fails(net, monkeypatch):
     queue, _ = net
+    monkeypatch.setattr(community, "FALLBACK_URLS", {"pennyrecon": "https://www.pennyrecon.com/"})
     html = ('<article class="card"><h3><a href="x">Hand Truck</a></h3><button data-copy="168674">'
             '<span title="Dec 8, 2026">Last seen</span></article>')
     queue += [_Resp("", 503), _Resp("", 503), _Resp(html)]          # json, json retry, home page
@@ -158,8 +164,7 @@ def test_upc_only_items_are_stored_under_their_known_sku(tmp_path):
                                                "name": "Husky cord", "reported_at": "2026-11-20"}])
     assert community.merge_upc_rows(con) == 1
     assert {r[0] for r in con.execute("SELECT sku FROM community_reports")} == {"277533"}
-    later = [{"sku": "upc:044882400190", "name": "Husky cord", "reported_at": "2026-11-22"}]
-    assert community.resolve_upcs(con, later) == 1 and later[0]["sku"] == "277533"
+    assert community.merge_upc_rows(con) == 0
 
 
 def test_existing_rows_learn_their_upc_without_duplicating(tmp_path):

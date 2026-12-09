@@ -178,8 +178,8 @@ def test_collect_rejects_bad_requests(platform):
     assert c.post("/v1/collect", json={"provider": "nope"}, headers=h).status_code == 400
     assert c.post("/v1/collect", json={"stores": ["9999"]}, headers=h).status_code == 400
     assert c.post("/v1/collect", json={"internet_numbers": ["1"]}, headers=h).status_code == 400
-    # SCRAPE_ENABLED=false keeps the blocked direct client off
-    assert c.post("/v1/collect", json={"provider": "hd_direct"}, headers=h).status_code == 409
+    # the old direct Home Depot client was removed: it is no longer a provider
+    assert c.post("/v1/collect", json={"provider": "hd_direct"}, headers=h).status_code == 400
 
 
 def test_collect_by_sku(platform):
