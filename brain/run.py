@@ -4,7 +4,7 @@
     python -m brain.run --no-send  # same, but print the Telegram message instead of sending it
 
 Writes (and the workflow commits back to the repo):
-  brain/state/brain.db            community reports, daily snapshots, your scan outcomes
+  brain/state/*.csv               community reports, daily snapshots, logged picks
   brain/state/model.joblib        the trained model (once there is enough data)
   brain/state/model_report.json   last training report
   brain/README.md                 dashboard (see dashboard.py)

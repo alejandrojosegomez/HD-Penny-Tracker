@@ -15,10 +15,9 @@ import sqlite3
 from pathlib import Path
 
 STATE = Path(__file__).parent / "state"
-TABLES = ["community_reports", "collect_runs", "item_snapshots", "snapshot_runs",
-          "scan_outcomes", "predictions"]
+TABLES = ["community_reports", "collect_runs", "item_snapshots", "snapshot_runs", "predictions"]
 ORDER = {  # stable row order keeps git diffs small
-    "community_reports": "id", "collect_runs": "id", "scan_outcomes": "id",
+    "community_reports": "id", "collect_runs": "id",
     "item_snapshots": "snap_date, sku", "snapshot_runs": "snap_date",
     "predictions": "pred_date, method, rank",
 }
