@@ -13,8 +13,8 @@ Every daily run:
 Everything comes from the community lists: no in-store scans are needed or read.
 
 Labels come for free: a snapshot from day D is labeled 1 if the same item shows
-up reported in FL within D+1..D+14, else 0. So the model needs ~3 weeks of daily
-snapshots before its first training.
+up reported in FL within D+1..D+14, else 0. So the first training needs 15 days of daily
+snapshots (HORIZON_DAYS + 1) and enough items on each side (MIN_PER_CLASS).
 """
 from __future__ import annotations
 

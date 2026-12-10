@@ -1,8 +1,8 @@
 """Signals that work from day one, and the scorecard that says whether picks come true.
 
 spreading()       items not in Florida yet that are being reported in more states fast
-                  (works before the network has enough history to train)
-log_predictions() stores today's picks (spreading + network) so they can be checked later
+                  (works before the model has enough history to train)
+log_predictions() stores today's picks (spreading + model; stored as method 'network') so they can be checked later
 evaluate()        14 days after a pick: did that item show up reported in Florida?
 weekly()          numbers for the Sunday summary
 """

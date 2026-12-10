@@ -38,7 +38,7 @@ The dashboard reads the brain's data straight from GitHub: **🔥 Se están exte
 
 ## Store tracker: my four stores (paused)
 
-> Paused: it only works with prices typed in from store visits. Nothing below is needed for the daily brain.
+> Paused: it only works with prices typed in from store visits. Nothing below is needed for the daily brain. While it is paused, the dashboard hides its *Vigilados* and *Alertas* views (remove the `hidden` attributes under "Mis tiendas" in `web/index.html` to show them again).
 
 Stores live in `config/stores.yaml`: `0260` West Melbourne, `6381` N Melbourne, `6336` Palm Bay, `0430` Viera.
 

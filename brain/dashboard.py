@@ -196,12 +196,14 @@ def render(con, counts: dict, rep: dict) -> None:
     rows = ["| Día | Fecha | Estado | Productos | Nuevos | En FL | Extendiéndose | Reporte |",
             "|:-:|---|---|--:|--:|--:|--:|:-:|"]
     for i, h in enumerate(hist, 1):
-        if i == len(hist) and trained:
+        if any(v == -1 for v in h["sources"].values()):      # a failed source shows on every day
+            st = "⚠️ fuente con error"
+        elif i == len(hist) and trained:
             st = f"🧠 entrenado · AUC {rep['cv_auc']}"
         elif i >= TARGET_DAYS:
             st = "🧠 aprendiendo"
         else:
-            st = "✅ listo" if all(v != -1 for v in h["sources"].values()) else "⚠️ fuente con error"
+            st = "✅ listo"
         p = _report_path(h["date"])
         link = f"[ver]({p.relative_to(ROOT).as_posix()})" if p.exists() else "—"
         rows.append(f"| {i} | {h['date']} | {st} | {h['total']} | {h['new']} | {h['fl']} "
@@ -211,8 +213,8 @@ def render(con, counts: dict, rep: dict) -> None:
     for k in range(1, upcoming + 1):
         n = days + k
         d = (last + timedelta(days=k)).isoformat()
-        if k == 1:
-            st = f"`{_bar(done, TARGET_DAYS, 10)}` 🔄 en progreso"
+        if k == 1:      # tomorrow's run has not started yet
+            st = (f"`{_bar(done, TARGET_DAYS, 10)}` ⏳ próxima" if days < TARGET_DAYS else "⏳ próxima actualización")
         else:
             st = f"`{_bar(0, 1, 10)}` ⏳ pendiente"
         if n == TARGET_DAYS:

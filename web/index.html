@@ -34,6 +34,7 @@ button,input,select{font:inherit;color:inherit}
   color:#fff;font-weight:800;font-size:13px;letter-spacing:-.3px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
 .brand b{display:block;color:#fff;font-size:15px;font-weight:700;letter-spacing:-.2px}
 .brand small{color:var(--side-muted);font-size:12px}
+[hidden]{display:none!important}
 .nav{padding:12px 8px;display:flex;flex-direction:column;gap:2px;overflow:auto}
 .nav h6{margin:14px 10px 6px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--side-muted)}
 .nav button{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:7px;color:var(--side-text);font-size:14px}
@@ -167,9 +168,10 @@ button,input,select{font:inherit;color:inherit}
       <button data-v="spread" class="on"><span class="ic">🔥</span>Se están extendiendo<span class="n" id="n-spread">·</span></button>
       <button data-v="fl"><span class="ic">📍</span>En Florida<span class="n" id="n-fl">·</span></button>
       <button data-v="all"><span class="ic">📦</span>Todos los productos<span class="n" id="n-all">·</span></button>
-      <h6>Mis tiendas</h6>
-      <button data-v="stores"><span class="ic">🏬</span>Vigilados<span class="n" id="n-stores">·</span></button>
-      <button data-v="alerts"><span class="ic">🔔</span>Alertas<span class="n" id="n-alerts">·</span></button>
+      <!-- store tracker paused (it needs prices from store visits): its views are hidden, not deleted -->
+      <h6 hidden>Mis tiendas</h6>
+      <button data-v="stores" hidden><span class="ic">🏬</span>Vigilados<span class="n" id="n-stores">·</span></button>
+      <button data-v="alerts" hidden><span class="ic">🔔</span>Alertas<span class="n" id="n-alerts">·</span></button>
       <h6>Sistema</h6>
       <button data-v="monitor"><span class="ic">📈</span>Monitoreo<span class="n" id="n-monitor">·</span></button>
     </nav>
@@ -177,7 +179,7 @@ button,input,select{font:inherit;color:inherit}
       <div class="st"><span class="dot" id="d-brain"></span>Cerebro<small id="s-brain">—</small></div>
       <div class="learn"><i id="learn" style="width:0"></i></div>
       <div class="st"><span class="dot" id="d-web"></span>Panel en vivo<small id="s-web">—</small></div>
-      <div class="st"><span class="dot pause" id="d-prices"></span>Precios por tienda<small id="s-prices">—</small></div>
+      <div class="st" hidden><span class="dot pause" id="d-prices"></span>Precios por tienda<small id="s-prices">—</small></div>
     </div>
   </aside>
 
@@ -418,7 +420,9 @@ function stats(){
     tile('📍 En Florida', fmt(fl), 'reportados en los últimos 14 días') +
     tile('🔥 Extendiéndose', fmt(sp.length), sp[0] ? `top: +${sp[0].gain} estados en 7 días` : 'sin movimiento hoy') +
     tile('🧠 Modelo', trained ? `AUC ${data.model.cv_auc}` : `${done}/${TARGET_DAYS}`,
-         trained ? 'entrenada, se reentrena cada día' : `días hasta el primer entrenamiento`);
+         !trained ? 'días hasta el primer entrenamiento'
+           : data.model.reliable === false ? 'entrenado; sus predicciones se muestran cuando supere a la regla simple'
+           : 'entrenado, se reentrena cada día');
 }
 
 function brainRow(p){
