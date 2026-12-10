@@ -3,8 +3,11 @@
     python -m brain.community          # fetch all sources, save, print summary
     python -m brain.community --top 30 # show the 30 hottest items
 
-Sources (plain HTML, robots.txt allows these pages; fetched once a day):
-  pennyrecon  - cards with SKU, internet #, retail, last seen, #reports, #states
+Sources (robots.txt allows these pages; each is fetched once a day):
+  pennyrecon  - its public data file /data/items.json (linked in the site footer): every item
+                it tracks, live and older (~600), with SKU, UPC, internet #, retail, last seen,
+                #reports and reports per state. The home page cards (~300 live items) are the
+                fallback if the file is unavailable.
   ppm         - Penny Pinchin' Mom dated lists ("Name - SKU: 1003-951-328" or the SKU on the next line)
 Only sources whose terms allow automated reading are used. Paydirt (paydirt.gg) and
 PennyCentral prohibit scraping in their terms of service, so they are not read; Paydirt was
@@ -20,6 +23,7 @@ import sqlite3
 import time
 from datetime import date, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import requests
 
@@ -27,9 +31,13 @@ DB_PATH = Path(__file__).parent / "state" / "brain.db"
 UA = {"User-Agent": "Mozilla/5.0 (personal penny tracker; 1 request/day per source)"}
 
 SOURCES = {
-    "pennyrecon": "https://www.pennyrecon.com/",
+    "pennyrecon": "https://www.pennyrecon.com/data/items.json",
     "ppm": "https://pennypinchinmom.com/home-depot-penny-list/",
 }
+
+# tried when the main URL fails or yields nothing (same parser, which reads both formats)
+FALLBACK_URLS = {"pennyrecon": "https://www.pennyrecon.com/"}
+SOURCE_TZ = ZoneInfo("America/New_York")    # the dates PennyRecon shows on its pages
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS community_reports (
@@ -83,7 +91,52 @@ def _parse_mdy(text: str) -> str | None:
     return None
 
 
+def _inet(v) -> str | None:
+    """A Home Depot internet number is 9 digits; anything else ('$undefined', '') is None."""
+    v = str(v or "").strip()
+    return v if re.fullmatch(r"\d{9}", v) else None
+
+
 def parse_pennyrecon(page: str, today: str) -> list[dict]:
+    """PennyRecon's items.json (a JSON list) or, as a fallback, its home page HTML."""
+    if page.lstrip().startswith("["):
+        return parse_pennyrecon_json(page, today)
+    return parse_pennyrecon_html(page, today)
+
+
+def parse_pennyrecon_json(page: str, today: str) -> list[dict]:
+    """One row per item. lastSeenAt is UTC; the site (and our older rows, read from its
+    HTML) show it as a US Eastern date, so it is converted the same way. That keeps
+    reported_at identical to what the HTML gave, so switching formats adds no duplicates."""
+    import json
+    out = []
+    for it in json.loads(page):
+        sku = digits(it.get("sku"))
+        if not sku:
+            continue
+        seen = it.get("lastSeenAt") or ""
+        try:
+            when = (datetime.fromisoformat(seen.replace("Z", "+00:00"))
+                    .astimezone(SOURCE_TZ).date().isoformat())
+        except ValueError:
+            when = today
+        states = it.get("states") or {}
+        upc = digits(it.get("upc"))
+        out.append({
+            "sku": sku,
+            "internet_number": _inet(it.get("internetNumber")),
+            "upc": upc if len(upc) >= 12 else None,
+            "name": (it.get("name") or "").strip() or None,
+            "retail": float(it["retail"]) if it.get("retail") else None,
+            "reported_at": min(when, today),          # never in the future
+            "report_count": int(it["reports"]) if it.get("reports") else None,
+            "states": ",".join(states) if states else None,
+            "receipt_confirmed": 0,
+        })
+    return out
+
+
+def parse_pennyrecon_html(page: str, today: str) -> list[dict]:
     out = []
     for card in re.findall(r'<article class="card[^"]*".*?</article>', page, re.S):
         sku = digits(re.search(r'data-copy="([\d-]+)"', card)[1]) if 'data-copy="' in card else ""
@@ -97,7 +150,7 @@ def parse_pennyrecon(page: str, today: str) -> list[dict]:
         states = re.search(r'data-states="([^"]*)"', card)
         out.append({
             "sku": sku,
-            "internet_number": inet[1] if inet else None,
+            "internet_number": _inet(inet[1]) if inet else None,
             "name": htmllib.unescape(name[1]).strip() if name else None,
             "retail": float(retail[1].replace(",", "")) if retail else None,
             "reported_at": (_parse_mdy(seen[1]) if seen else None) or today,
@@ -214,11 +267,13 @@ def add_reports(con: sqlite3.Connection, source: str, items: list[dict],
                  report_count = COALESCE(excluded.report_count, report_count),
                  states = COALESCE(excluded.states, states),
                  internet_number = COALESCE(excluded.internet_number, internet_number),
+                 upc = COALESCE(excluded.upc, upc),
                  receipt_confirmed = MAX(receipt_confirmed, excluded.receipt_confirmed),
                  last_collected = excluded.last_collected
                WHERE COALESCE(excluded.report_count, report_count) IS NOT report_count
                   OR COALESCE(excluded.states, states) IS NOT states
                   OR COALESCE(excluded.internet_number, internet_number) IS NOT internet_number
+                  OR COALESCE(excluded.upc, upc) IS NOT upc
                   OR MAX(receipt_confirmed, excluded.receipt_confirmed) IS NOT receipt_confirmed""",
             (it["sku"], it.get("internet_number"), it.get("upc"), it.get("name"),
              it.get("retail"), source, source_url, it["reported_at"], it.get("report_count"),
@@ -233,24 +288,64 @@ RETRIES = 1          # one more try when a source fails (on 2026-11-29 Paydirt a
 RETRY_WAIT = 30      # data at 6:58 AM and normal data later); a second failure is reported
 
 
+def _get_items(name: str, url: str, today: str) -> list[dict]:
+    r = requests.get(url, headers=UA, timeout=30)
+    r.raise_for_status()
+    items = PARSERS[name](r.text, today)
+    if not items:
+        raise ValueError("0 items parsed - page layout may have changed")
+    return items
+
+
 def fetch_items(name: str, url: str, today: str, retries: int = RETRIES, wait: float = RETRY_WAIT) -> list[dict]:
     """Downloads and parses one source. A network error, an HTTP error, a page with 0 items
-    or an unreadable layout is retried once after `wait` seconds before it counts as a failure."""
+    or an unreadable layout is retried once after `wait` seconds; then the source's fallback
+    URL (if any) is tried once before it counts as a failure."""
     last: Exception | None = None
     for attempt in range(retries + 1):
         if attempt:
             print(f"[community] {name}: {last} - trying again in {wait:.0f}s")
             time.sleep(wait)
         try:
-            r = requests.get(url, headers=UA, timeout=30)
-            r.raise_for_status()
-            items = PARSERS[name](r.text, today)
-            if not items:
-                raise ValueError("0 items parsed - page layout may have changed")
-            return items
+            return _get_items(name, url, today)
+        except Exception as e:
+            last = e
+    fallback = FALLBACK_URLS.get(name)
+    if fallback and fallback != url:
+        print(f"[community] {name}: {last} - using the fallback {fallback}")
+        try:
+            return _get_items(name, fallback, today)
         except Exception as e:
             last = e
     raise type(last)(f"{last} (after {retries + 1} tries)") if isinstance(last, ValueError) else last
+
+
+def resolve_upcs(con: sqlite3.Connection, items: list[dict]) -> int:
+    """Penny Pinchin' Mom sometimes lists a UPC barcode instead of a SKU ('upc:<digits>').
+    When another source already told us which SKU has that UPC, use the SKU, so one product
+    is not counted twice. Returns how many items were mapped."""
+    known = dict(con.execute("SELECT upc, MAX(sku) FROM community_reports "
+                             "WHERE upc IS NOT NULL AND upc != '' AND sku NOT LIKE 'upc:%' GROUP BY upc"))
+    mapped = 0
+    for it in items:
+        if it["sku"].startswith("upc:") and it["sku"][4:] in known:
+            it["sku"] = known[it["sku"][4:]]
+            mapped += 1
+    return mapped
+
+
+def merge_upc_rows(con: sqlite3.Connection) -> int:
+    """Re-keys stored 'upc:<digits>' rows whose SKU is now known (see resolve_upcs). A row
+    that would collide with one already stored under the SKU is dropped. Returns rows merged."""
+    rows = con.execute("""SELECT c.id, k.sku FROM community_reports c
+                          JOIN (SELECT upc, MAX(sku) sku FROM community_reports
+                                WHERE upc IS NOT NULL AND upc != '' AND sku NOT LIKE 'upc:%'
+                                GROUP BY upc) k ON 'upc:' || k.upc = c.sku""").fetchall()
+    for r in rows:
+        con.execute("UPDATE OR IGNORE community_reports SET sku = ? WHERE id = ?", (r[1], r[0]))
+        con.execute("DELETE FROM community_reports WHERE id = ? AND sku LIKE 'upc:%'", (r[0],))
+    con.commit()
+    return len(rows)
 
 
 def purge_source(con: sqlite3.Connection, source: str) -> dict[str, int]:
@@ -282,6 +377,8 @@ def collect(con: sqlite3.Connection | None = None, sources=SOURCES) -> dict[str,
     for name, url in sources.items():
         try:
             items = fetch_items(name, url, today)
+            if resolve_upcs(con, items):
+                print(f"[community] {name}: matched UPC barcodes to known SKUs")
             if name in DATED_SOURCES:
                 fixed = repair_dates(con, name, items)
                 if fixed:
@@ -297,13 +394,16 @@ def collect(con: sqlite3.Connection | None = None, sources=SOURCES) -> dict[str,
                         (name, datetime.now().isoformat(timespec="seconds"), "error", 0, str(e)[:500]))
         con.commit()
         time.sleep(2)
+    merged = merge_upc_rows(con)
+    if merged:
+        print(f"[community] merged {merged} UPC-only rows into their SKU")
     counts["_new_rows"] = con.execute("SELECT COUNT(*) FROM community_reports").fetchone()[0] - before
     return counts
 
 
 def is_reported(con: sqlite3.Connection, internet_number: str | None = None,
                 sku: str | None = None, days: int = 14) -> bool:
-    q = ["date(reported_at) >= date('now', ?)"]
+    q = ["date(reported_at) >= date('now', 'localtime', ?)"]
     args: list = [f"-{days} day"]
     keys = []
     if internet_number:
@@ -317,15 +417,17 @@ def is_reported(con: sqlite3.Connection, internet_number: str | None = None,
 
 
 def hottest(con: sqlite3.Connection, days: int = 14, limit: int = 25) -> list[sqlite3.Row]:
-    """Items seen recently, ranked by #sources, reports and receipt confirmation."""
+    """Items seen recently, ranked by #sources, reports and receipt confirmation.
+    states is every state any of the item's recent rows mentions (comma list, may repeat):
+    taking only one row's list missed Florida for items whose FL report was on another day."""
     return con.execute(
         """SELECT sku, MAX(name) AS name, MAX(internet_number) AS internet_number,
                   MAX(retail) AS retail, COUNT(DISTINCT source) AS sources,
                   COALESCE(MAX(report_count), 0) AS reports, MAX(receipt_confirmed) AS receipt,
                   MAX(reported_at) AS last_seen, GROUP_CONCAT(DISTINCT source) AS seen_on,
-                  MAX(states) AS states
+                  GROUP_CONCAT(states, ',') AS states
            FROM community_reports
-           WHERE date(reported_at) >= date('now', ?)
+           WHERE date(reported_at) >= date('now', 'localtime', ?)
            GROUP BY sku
            ORDER BY sources DESC, receipt DESC, reports DESC, last_seen DESC
            LIMIT ?""", (f"-{days} day", limit)).fetchall()

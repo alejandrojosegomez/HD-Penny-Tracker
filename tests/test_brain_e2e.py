@@ -1,16 +1,8 @@
-"""End-to-end: 30 simulated days -> Telegram scans -> training -> predictions -> pages."""
+"""End-to-end: 30 simulated days -> training -> predictions -> pages (no in-store scans)."""
 import random
 from datetime import date, timedelta
 
 from brain import brain, community, dashboard
-
-
-class _Resp:
-    def __init__(self, data):
-        self._d = data
-
-    def json(self):
-        return self._d
 
 
 def _setup(tmp_path, monkeypatch):
@@ -55,24 +47,13 @@ def test_full_daily_cycle(tmp_path, monkeypatch):
     con = _setup(tmp_path, monkeypatch)
     _simulate(con)
 
-    monkeypatch.setenv("TELEGRAM_TOKEN", "x")
-    monkeypatch.setenv("TELEGRAM_CHAT_ID", "42")
-    now = int(__import__("time").time())
-    updates = {"ok": True, "result": [
-        {"update_id": 10, "message": {"chat": {"id": 42}, "date": now, "text": "/penny 1015277793 260"}},
-        {"update_id": 11, "message": {"chat": {"id": 42}, "date": now, "text": "/no 1000-000-002"}},
-        {"update_id": 12, "message": {"chat": {"id": 42}, "date": now, "text": "/penny"}},          # ignored
-        {"update_id": 13, "message": {"chat": {"id": 99}, "date": now, "text": "/penny 1015277793"}},  # stranger
-    ]}
-    monkeypatch.setattr(brain.requests, "get", lambda *a, **k: _Resp(updates))
-
     rep = brain.run_daily(con)
-    assert rep["new_outcomes"] == ["1015277793=penny", "1000000002=not_penny"]
-    assert (tmp_path / "tg_offset.txt").read_text() == "14"
     assert rep["trained"], rep["status"]
     assert rep["predictions"] and all(0 <= p <= 1 for p, _, _ in rep["predictions"])
-    store = con.execute("SELECT store_id FROM scan_outcomes WHERE result='penny'").fetchone()[0]
-    assert store == "0260"
+    assert rep["pruned"] == {"item_snapshots": 0, "predictions": 0}
+    assert "new_outcomes" not in rep and "scan_outcomes" not in {
+        r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    assert not (tmp_path / "tg_offset.txt").exists()
 
     dashboard.render(con, {"pennyrecon": 60, "ppm": -1, "_new_rows": 0}, rep)
     dash = (tmp_path / "README.md").read_text(encoding="utf-8")
@@ -84,6 +65,5 @@ def test_full_daily_cycle(tmp_path, monkeypatch):
     assert index.count("\n| ") >= 30
 
     # second run the same day must not duplicate anything
-    monkeypatch.setattr(brain.requests, "get", lambda *a, **k: _Resp({"ok": True, "result": []}))
     rep2 = brain.run_daily(con)
-    assert rep2["new_outcomes"] == [] and rep2["total_outcomes"] == 2
+    assert rep2["snapshot_items"] == rep["snapshot_items"]

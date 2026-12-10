@@ -110,3 +110,87 @@ def test_purge_command_rewrites_the_csv_state(tmp_path, capsys):
     assert {r["source"] for r in _csv_rows(state / "community_reports.csv")} == {"pennyrecon"}
     assert [r["sku"] for r in _csv_rows(state / "item_snapshots.csv")] == ["1"]
     assert _csv_rows(state / "predictions.csv") == []
+
+
+# ------------------------------------------- PennyRecon data file (items.json) ---
+import json  # noqa: E402
+
+PR_JSON = json.dumps([
+    {"sku": "215583", "name": "Toilet", "internetNumber": "331755742", "upc": "732291231619",
+     "retail": 99, "lastSeenAt": "2026-12-09T02:59:51.593Z", "reports": 271,
+     "states": {"GA": 15, "FL": 22, "TX": 26}},
+    {"sku": "1012-388-248", "name": "Lamp", "internetNumber": "$undefined", "upc": "",
+     "retail": None, "lastSeenAt": "2026-12-08T15:00:00Z", "reports": None, "states": {}},
+])
+
+
+def test_pennyrecon_data_file_is_read_with_florida_dates():
+    items = community.parse_pennyrecon(PR_JSON, "2026-12-09")
+    a, b = items
+    # 02:59 UTC on Dec 9 is the evening of Dec 8 in Florida, which is what the site shows
+    assert (a["sku"], a["reported_at"], a["report_count"], a["states"]) == ("215583", "2026-12-08", 271, "GA,FL,TX")
+    assert (a["internet_number"], a["upc"], a["retail"]) == ("331755742", "732291231619", 99.0)
+    assert (b["sku"], b["internet_number"], b["upc"], b["retail"], b["states"]) == ("1012388248", None, None, None, None)
+
+
+def test_pennyrecon_html_still_parses_as_the_fallback():
+    page = ('<article class="card"><h3><a href="x">Hand Truck</a></h3><button data-copy="168674">'
+            '<a href="https://www.homedepot.com/p/123456789">'
+            '<span title="Dec 8, 2026">Last seen</span> 159 reports<b data-states="FL,TX"></b></article>')
+    [it] = community.parse_pennyrecon(page, "2026-12-09")
+    assert (it["sku"], it["reported_at"], it["report_count"], it["states"]) == ("168674", "2026-12-08", 159, "FL,TX")
+
+
+def test_fallback_url_is_used_when_the_data_file_fails(net):
+    queue, _ = net
+    html = ('<article class="card"><h3><a href="x">Hand Truck</a></h3><button data-copy="168674">'
+            '<span title="Dec 8, 2026">Last seen</span></article>')
+    queue += [_Resp("", 503), _Resp("", 503), _Resp(html)]          # json, json retry, home page
+    items = community.fetch_items("pennyrecon", community.SOURCES["pennyrecon"], "2026-12-09")
+    assert [i["sku"] for i in items] == ["168674"]
+
+
+def test_upc_only_items_are_stored_under_their_known_sku(tmp_path):
+    con = community.connect(tmp_path / "b.db")
+    community.add_reports(con, "ppm", [{"sku": "upc:044882400190", "upc": "044882400190",
+                                        "name": "Husky cord", "reported_at": "2026-11-15"}])
+    community.add_reports(con, "pennyrecon", [{"sku": "277533", "upc": "044882400190",
+                                               "name": "Husky cord", "reported_at": "2026-11-20"}])
+    assert community.merge_upc_rows(con) == 1
+    assert {r[0] for r in con.execute("SELECT sku FROM community_reports")} == {"277533"}
+    later = [{"sku": "upc:044882400190", "name": "Husky cord", "reported_at": "2026-11-22"}]
+    assert community.resolve_upcs(con, later) == 1 and later[0]["sku"] == "277533"
+
+
+def test_existing_rows_learn_their_upc_without_duplicating(tmp_path):
+    con = community.connect(tmp_path / "b.db")
+    row = {"sku": "215583", "name": "Toilet", "reported_at": "2026-12-08", "report_count": 271}
+    community.add_reports(con, "pennyrecon", [row])
+    assert community.add_reports(con, "pennyrecon", [{**row, "upc": "732291231619"}]) == 1
+    assert community.add_reports(con, "pennyrecon", [{**row, "upc": "732291231619"}]) == 0
+    assert con.execute("SELECT COUNT(*), MAX(upc) FROM community_reports").fetchone()[:] == (1, "732291231619")
+
+
+def test_florida_is_found_on_any_recent_row(tmp_path):
+    """hottest() used MAX(states), one row's list: an FL report on another day was missed."""
+    from datetime import date, timedelta
+    con = community.connect(tmp_path / "b.db")
+    d = lambda n: (date.today() - timedelta(days=n)).isoformat()  # noqa: E731
+    community.add_reports(con, "pennyrecon", [
+        {"sku": "1", "name": "x", "reported_at": d(3), "states": "FL"},
+        {"sku": "1", "name": "x", "reported_at": d(1), "states": "TX,GA"}])
+    [r] = community.hottest(con, days=7)
+    assert "FL" in r["states"].split(",")
+
+
+def test_snapshots_of_items_no_source_reports_are_pruned(tmp_path):
+    con = community.connect(tmp_path / "b.db")
+    con.executescript(learn.SCHEMA)
+    community.add_reports(con, "pennyrecon", [{"sku": "1003910000", "name": "real", "reported_at": "2026-11-20"}])
+    for sku in ("1003910000", "100391"):          # '100391' = an old misread of the same SKU
+        con.execute("INSERT INTO item_snapshots (sku, snap_date, name, report_count, n_states, has_fl, "
+                    "n_sources, receipt, retail, days_listed) VALUES (?, '2026-11-20', 'x', 1, 1, 0, 1, 0, 1, 1)", (sku,))
+        con.execute("INSERT INTO predictions VALUES ('2026-11-20', 'spreading', 1, ?, 'x', 1)", (sku,))
+    assert learn.prune_orphans(con) == {"item_snapshots": 1, "predictions": 1}
+    assert [r[0] for r in con.execute("SELECT sku FROM item_snapshots")] == ["1003910000"]
+    assert learn.prune_orphans(con) == {"item_snapshots": 0, "predictions": 0}

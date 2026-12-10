@@ -1,21 +1,21 @@
 <h1 align="center">HD Penny Tracker</h1>
 
 <p align="center">
-  Follows Home Depot penny items as the community reports them, learns which ones are spreading toward Florida, and tells me on Telegram every morning. For my four Melbourne-area stores it keeps a price history and scores how close an item is to the $0.01 "penny" stage.
+  Follows Home Depot penny items as the community reports them, learns which ones are spreading toward Florida, and tells me on Telegram every morning. Everything runs from public community lists: no store visits or scans are needed.
 </p>
 
 <p align="center">
   <img src="assets/dashboard.png" alt="Dashboard: items spreading toward Florida" width="900">
 </p>
 
-> Penny items never show as $0.01 online. That price lives in the store register, so the scan at self-checkout is the only confirmation. This project points me at what's worth scanning.
+> Penny items never show as $0.01 online; that price lives only in the store register. This project follows what shoppers across the country report and learns which items are heading to Florida.
 
 ## What runs today
 
 | Part | Status | What it does |
 |---|---|---|
 | **Penny Brain** (`brain/`) | ✅ Runs every day | Reads the public penny lists, tracks which items are spreading state to state, and sends the morning summary to Telegram. |
-| **Store tracker** (`tracker/`) | ✅ Manual prices | I type prices I see in my stores; each one is saved, scored 0–100, and alerts me at 70+. |
+| **Store tracker** (`tracker/`) | ⏸️ Paused | Needs prices typed in from store visits, which I'm not doing now. The code stays for later; the brain does not depend on it. |
 | **Automatic store prices** | ⛔ Blocked | Home Depot's bot protection refuses automated price reads, so scraping is turned off. |
 | **Collector + API** (`tracker/collector/`, `/v1`) | 🧪 Built, no live source | Ready for a permitted data provider; today it only runs on mock data. |
 
@@ -23,7 +23,7 @@
 
 Once every morning (Florida) a GitHub Actions workflow (`.github/workflows/brain-daily.yml`) runs `python -m brain.run`. GitHub starts scheduled runs hours late, so the workflow has several schedules; the first one that starts after 5:00 AM Florida time runs (after a quick self-test) and the others stop, so there is one summary a day with no button to press. The "Run workflow" button only runs if today has not run yet (or with *force*).
 
-1. **Collect**: pulls the public Home Depot penny lists from PennyRecon and Penny Pinchin' Mom (only sources whose terms allow automated reading; Paydirt and PennyCentral prohibit it). A source that fails is retried once before it is reported as an error.
+1. **Collect**: pulls the public Home Depot penny lists from PennyRecon (its public data file with every item it tracks, ~600, live and older; its home page is the fallback) and Penny Pinchin' Mom (only sources whose terms allow automated reading; Paydirt and PennyCentral prohibit it). A source that fails is retried once before it is reported as an error.
 2. **Track**: records every item, which states reported it and when, and finds the items that are gaining states but haven't reached Florida yet.
 3. **Learn**: saves a daily snapshot. After 15 days of history a small model (a class-balanced random forest) starts predicting which items will reach Florida within 14 days, and it retrains every day. Its picks are only shown once it beats both chance and the best simple one-feature rule. Its hit rate is measured from 2026-12-01.
 4. **Report**: commits the results back to the repo ([brain/README.md](brain/README.md), [daily reports](brain/reports/README.md), [products.csv](brain/products.csv)) and sends the summary to Telegram.
@@ -34,11 +34,11 @@ Once every morning (Florida) a GitHub Actions workflow (`.github/workflows/brain
 
 The message shows the day count, how many products are known, the items reported **in Florida** in the last 7 days, the items **spreading** (gaining states, not in Florida yet), and the learning progress. While it runs, the message shows a spinning-penny animation that turns into the check mark when done. If a run fails, an alert goes to Slack.
 
-I can also tell the bot what I found in a store, which the brain stores as outcomes: `/penny <SKU> <store>` or `/no <SKU>`.
-
 The dashboard reads the brain's data straight from GitHub: **🔥 Se están extendiendo**, **📍 En Florida** and **📦 Todos los productos**.
 
-## Store tracker: my four stores
+## Store tracker: my four stores (paused)
+
+> Paused: it only works with prices typed in from store visits. Nothing below is needed for the daily brain.
 
 Stores live in `config/stores.yaml`: `0260` West Melbourne, `6381` N Melbourne, `6336` Palm Bay, `0430` Viera.
 

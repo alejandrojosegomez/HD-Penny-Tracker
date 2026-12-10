@@ -4,11 +4,13 @@ The model is a small class-balanced random forest (see make_model); it is only t
 it beats both chance (MIN_AUC) and the best simple one-feature rule on the same grouped CV.
 
 Every daily run:
-  1. snapshot()  - saves one row per item with today's community signals
-  2. read_telegram_outcomes() - stores optional scan results (/penny SKU, /no SKU)
+  1. prune_orphans() - drops snapshots/predictions of items no source reports any more
+  2. snapshot()  - saves one row per item with today's community signals
   3. train()     - rebuilds the dataset from all snapshots and retrains the model
                    (only once there is enough labeled history; until then it says so)
   4. predict()   - ranks today's non-Florida items by probability of reaching FL
+
+Everything comes from the community lists: no in-store scans are needed or read.
 
 Labels come for free: a snapshot from day D is labeled 1 if the same item shows
 up reported in FL within D+1..D+14, else 0. So the model needs ~3 weeks of daily
@@ -17,12 +19,9 @@ snapshots before its first training.
 from __future__ import annotations
 
 import json
-import os
 import re
 from datetime import date, datetime, timedelta
 from pathlib import Path
-
-import requests
 
 from . import community
 
@@ -57,11 +56,6 @@ CREATE TABLE IF NOT EXISTS item_snapshots (
   PRIMARY KEY (sku, snap_date)
 );
 CREATE TABLE IF NOT EXISTS snapshot_runs (snap_date TEXT PRIMARY KEY, items INTEGER);
-CREATE TABLE IF NOT EXISTS scan_outcomes (
-  id INTEGER PRIMARY KEY, sku TEXT NOT NULL, store_id TEXT,
-  result TEXT NOT NULL,            -- 'penny' | 'not_penny'
-  noted_at TEXT NOT NULL, source TEXT DEFAULT 'telegram'
-);
 CREATE TABLE IF NOT EXISTS predictions (       -- every pick we publish, to score it later
   pred_date TEXT NOT NULL, method TEXT NOT NULL, rank INTEGER NOT NULL,
   sku TEXT NOT NULL, name TEXT, score REAL,
@@ -117,39 +111,21 @@ def snapshot(con, today: str | None = None) -> int:
     return len(rows)
 
 
-# ------------------------------------------------- 2. your scan results ---
-def read_telegram_outcomes(con) -> list[str]:
-    """Reads messages like '/penny 1015277793 0260' or '/no 1015277793' sent to the bot."""
-    token, chat = os.getenv("TELEGRAM_TOKEN"), os.getenv("TELEGRAM_CHAT_ID")
-    if not token or not chat:
-        return []
-    off_file = DATA / "tg_offset.txt"
-    offset = int(off_file.read_text()) if off_file.exists() else 0
-    try:
-        upd = requests.get(f"https://api.telegram.org/bot{token}/getUpdates",
-                           params={"offset": offset, "timeout": 0}, timeout=20).json()
-    except requests.RequestException:
-        return []
-    saved = []
-    for u in upd.get("result", []):
-        offset = max(offset, u["update_id"] + 1)
-        msg = u.get("message") or {}
-        if str(msg.get("chat", {}).get("id")) != str(chat):
-            continue
-        m = re.match(r"/?(penny|si|yes|no|nope)\s+([\d-]{6,13})(?:\s+(\d{3,4}))?",
-                     (msg.get("text") or "").strip(), re.I)
-        if not m:
-            continue
-        result = "penny" if m[1].lower() in ("penny", "si", "yes") else "not_penny"
-        sku = community.digits(m[2])
-        con.execute("INSERT INTO scan_outcomes (sku, store_id, result, noted_at) VALUES (?,?,?,?)",
-                    (sku, (m[3] or "").zfill(4) or None, result,
-                     datetime.fromtimestamp(msg.get("date", 0)).isoformat()))
-        saved.append(f"{sku}={result}")
-    off_file.parent.mkdir(exist_ok=True)
-    off_file.write_text(str(offset))
+# --------------------------------------------------- 1. orphan cleanup ---
+def prune_orphans(con) -> dict[str, int]:
+    """Removes daily snapshots and logged picks of SKUs that no stored community report has.
+
+    Rows are only ever removed from community_reports when they were wrong (a dropped source,
+    or a list date/SKU that was misread), so a snapshot without any report describes a product
+    that never existed. Before 2026-11-29 the old Penny Pinchin' Mom reader cut 10-digit SKUs
+    to 6 digits ('1003-91...' -> '100391'); those reports were fixed but 364 snapshots of 26
+    fake items stayed behind and trained the model as items that never reached Florida."""
+    gone = {}
+    for table in ("item_snapshots", "predictions"):
+        gone[table] = con.execute(
+            f"DELETE FROM {table} WHERE sku NOT IN (SELECT DISTINCT sku FROM community_reports)").rowcount
     con.commit()
-    return saved
+    return gone
 
 
 # ---------------------------------------------------------- 3. training ---
@@ -317,12 +293,11 @@ def predict(con, limit: int = 8) -> list[tuple[float, str, str]]:
 
 def run_daily(con=None) -> dict:
     con = con or connect()
+    pruned = prune_orphans(con)
     n = snapshot(con)
-    outcomes = read_telegram_outcomes(con)
     report = train(con)
     report["snapshot_items"] = n
-    report["new_outcomes"] = outcomes
-    report["total_outcomes"] = con.execute("SELECT COUNT(*) FROM scan_outcomes").fetchone()[0]
+    report["pruned"] = pruned
     # only use a model trained in this run: an older file may expect other features
     report["predictions"] = predict(con) if report.get("trained") else []
     from . import insights
