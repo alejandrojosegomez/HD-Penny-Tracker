@@ -31,6 +31,8 @@ REPORT_PATH = DATA / "model_report.json"
 HORIZON_DAYS = 14
 MIN_LABELED = 60
 MIN_PER_CLASS = 5       # distinct items per class before the first training (day 15 has ~7)
+STREAK_DAYS = 3         # picks are shown only after the model beat chance and the rule this
+                        # many trainings in a row (on 11-30/12-01 they showed for 2 days and vanished)
 MIN_AUC = 0.60          # below this the model is no better than chance: train, score it,
                         # but don't show its picks; the "spreading" list stays the signal
 
@@ -61,6 +63,10 @@ CREATE TABLE IF NOT EXISTS predictions (       -- every pick we publish, to scor
   sku TEXT NOT NULL, name TEXT, score REAL,
   PRIMARY KEY (pred_date, method, sku)
 );
+CREATE TABLE IF NOT EXISTS model_runs (           -- one row per training, to require a streak
+  train_date TEXT PRIMARY KEY, cv_auc REAL, baseline_auc REAL,
+  beats_chance INTEGER, beats_rule INTEGER
+);
 """
 
 
@@ -78,27 +84,64 @@ def connect(path=None):
 
 
 # ------------------------------------------------------------ 1. snapshot ---
+def never_fl(alias: str) -> str:
+    """SQL: the item has not been reported in Florida on or before this snapshot. has_fl only
+    looks at the last 14 days, so an item that reached Florida flips back to 0 once that report
+    ages out; it must not count as "not in Florida yet" again."""
+    return (f"{alias}.has_fl = 0 AND NOT EXISTS (SELECT 1 FROM item_snapshots e WHERE e.sku = {alias}.sku "
+            f"AND e.has_fl = 1 AND e.snap_date < {alias}.snap_date)")
+
+
+def momentum(con, sku: str, today: str, n_states: int, report_count: int) -> tuple[int, int]:
+    """States and reports gained in the last MOMENTUM_DAYS. The base is this item's oldest
+    snapshot in that week, but never lower than the most it had before the week: an item whose
+    reports aged out of the 14-day window drops to 0 states, and when it comes back that is not
+    a gain (2026-11-19..25: Milwaukee PACKOUT shown as "+2 estados" for 7 days)."""
+    prev = con.execute(
+        """SELECT n_states, report_count FROM item_snapshots
+           WHERE sku = ? AND snap_date < ? AND snap_date >= date(?, ?)
+           ORDER BY snap_date LIMIT 1""",
+        (sku, today, today, f"-{MOMENTUM_DAYS} day")).fetchone()
+    if not prev:
+        return 0, 0
+    before = con.execute(
+        """SELECT COALESCE(MAX(n_states), 0), COALESCE(MAX(report_count), 0) FROM item_snapshots
+           WHERE sku = ? AND snap_date < date(?, ?)""", (sku, today, f"-{MOMENTUM_DAYS} day")).fetchone()
+    base_s = max(prev["n_states"] or 0, before[0])
+    base_r = max(prev["report_count"] or 0, before[1])
+    return max(n_states - base_s, 0), max(report_count - base_r, 0)
+
+
+def recompute_momentum(con) -> int:
+    """Recalculates states_gain_7d / reports_gain_7d for every stored snapshot with momentum()
+    (they only depend on earlier snapshots). Returns rows changed."""
+    rows = con.execute("SELECT sku, snap_date, n_states, report_count, states_gain_7d, reports_gain_7d "
+                       "FROM item_snapshots ORDER BY snap_date").fetchall()
+    changed = 0
+    for r in rows:
+        s, g = momentum(con, r["sku"], r["snap_date"], r["n_states"] or 0, r["report_count"] or 0)
+        if (s, g) != (r["states_gain_7d"], r["reports_gain_7d"]):
+            con.execute("UPDATE item_snapshots SET states_gain_7d = ?, reports_gain_7d = ? "
+                        "WHERE sku = ? AND snap_date = ?", (s, g, r["sku"], r["snap_date"]))
+            changed += 1
+    con.commit()
+    return changed
+
+
 def snapshot(con, today: str | None = None) -> int:
     today = today or date.today().isoformat()
     rows = con.execute(
-        """SELECT sku, MAX(name) name, COALESCE(MAX(report_count),0) rc,
+        f"""SELECT sku, {community.best_name('c')} name, COALESCE(MAX(report_count),0) rc,
                   GROUP_CONCAT(COALESCE(states,''), ',') st, COUNT(DISTINCT source) ns,
                   MAX(receipt_confirmed) rcpt, MAX(retail) retail, MIN(reported_at) first_seen
-           FROM community_reports
+           FROM community_reports c
            WHERE date(reported_at) >= date(?, '-14 day')
              AND date(reported_at) <= date(?)              -- never look into the future
            GROUP BY sku""", (today, today)).fetchall()
     for r in rows:
         states = {s for s in (r["st"] or "").split(",") if s}
         days = (date.fromisoformat(today) - date.fromisoformat(r["first_seen"][:10])).days
-        # momentum: compare with this item's oldest snapshot in the last 7 days
-        prev = con.execute(
-            """SELECT n_states, report_count FROM item_snapshots
-               WHERE sku = ? AND snap_date < ? AND snap_date >= date(?, ?)
-               ORDER BY snap_date LIMIT 1""",
-            (r["sku"], today, today, f"-{MOMENTUM_DAYS} day")).fetchone()
-        s_gain = max(len(states) - (prev["n_states"] or 0), 0) if prev else 0
-        r_gain = max((r["rc"] or 0) - (prev["report_count"] or 0), 0) if prev else 0
+        s_gain, r_gain = momentum(con, r["sku"], today, len(states), r["rc"] or 0)
         con.execute(
             """INSERT OR REPLACE INTO item_snapshots
                (sku, snap_date, name, report_count, n_states, has_fl, n_sources, receipt,
@@ -149,12 +192,12 @@ def build_dataset(con, with_groups: bool = False):
         return ([], [], None, []) if with_groups else ([], [], None)
     cutoff = (date.fromisoformat(last) - timedelta(days=HORIZON_DAYS)).isoformat()
     rows = con.execute(
-        """SELECT s.*, EXISTS (
+        f"""SELECT s.*, EXISTS (
                SELECT 1 FROM item_snapshots f WHERE f.sku = s.sku AND f.has_fl = 1
                  AND f.snap_date > s.snap_date
                  AND f.snap_date <= date(s.snap_date, ?)) AS label
            FROM item_snapshots s
-           WHERE s.has_fl = 0 AND s.snap_date <= ?""",
+           WHERE {never_fl('s')} AND s.snap_date <= ?""",
         (f"+{HORIZON_DAYS} day", cutoff)).fetchall()
     X, y = [_features(r) for r in rows], [r["label"] for r in rows]
     if with_groups:
@@ -230,6 +273,9 @@ def not_yet(rep: dict) -> str:
     """Why a trained model's picks are hidden, in Spanish for Telegram and the dashboard."""
     if not rep.get("beats_chance", rep.get("cv_auc", 0) >= MIN_AUC):
         return "aún no supera al azar"
+    if rep.get("beats_rule") and rep.get("streak", STREAK_DAYS) < STREAK_DAYS:
+        return (f"le gana a la regla simple hace {rep['streak']} de {STREAK_DAYS} días seguidos "
+                f"que hacen falta para mostrar predicciones")
     if rep.get("baseline_auc") is not None:
         return f"aún no supera a la regla simple (AUC {rep['baseline_auc']})"
     return "aún no supera al azar"
@@ -259,13 +305,26 @@ def train(con) -> dict:
         joblib.dump(model, MODEL_PATH)
         beats_chance = auc >= MIN_AUC
         beats_rule = auc >= base_auc - 1e-9      # a tie with the rule is as good as the rule
-        reliable = bool(beats_chance and beats_rule)
+        # keyed on the snapshot day: there is one every run, even when every source fails
+        con.execute("INSERT OR REPLACE INTO model_runs VALUES (?,?,?,?,?)",
+                    (last, round(float(auc), 3), round(float(base_auc), 3), int(beats_chance), int(beats_rule)))
+        con.commit()
+        streak, prev_day = 0, None
+        for r in con.execute("SELECT train_date, beats_chance, beats_rule FROM model_runs ORDER BY train_date DESC"):
+            day = date.fromisoformat(r[0])
+            if not (r[1] and r[2]) or (prev_day and (prev_day - day).days != 1):
+                break                             # a losing day or a day without training ends it
+            streak, prev_day = streak + 1, day
+        reliable = bool(beats_chance and beats_rule and streak >= STREAK_DAYS)
         why_not = ("" if reliable else
                    f"; below {MIN_AUC}, picks not shown yet" if not beats_chance else
-                   f"; not better than the simple rule ({base_rule}, AUC {base_auc:.2f}), picks not shown yet")
+                   f"; not better than the simple rule ({base_rule}, AUC {base_auc:.2f}), picks not shown yet"
+                   if not beats_rule else
+                   f"; beats the rule {streak} of {STREAK_DAYS} trainings in a row, picks not shown yet")
         report.update(trained=True, model=MODEL_NAME, cv_auc=round(float(auc), 3),
                       baseline_auc=round(float(base_auc), 3), baseline_rule=base_rule,
-                      beats_chance=bool(beats_chance), beats_rule=bool(beats_rule), reliable=reliable,
+                      beats_chance=bool(beats_chance), beats_rule=bool(beats_rule),
+                      streak=streak, streak_needed=STREAK_DAYS, reliable=reliable,
                       status=f"trained {MODEL_NAME} on {len(y)} examples "
                              f"({ready['positive_items']} items reached FL), AUC {auc:.2f} "
                              f"(0.5 = coin flip, 1.0 = perfect); best simple rule {base_rule} "
@@ -282,7 +341,7 @@ def predict(con, limit: int = 8) -> list[tuple[float, str, str]]:
     import joblib
     model = joblib.load(MODEL_PATH)
     today = con.execute("SELECT MAX(snap_date) FROM item_snapshots").fetchone()[0]
-    rows = con.execute("SELECT * FROM item_snapshots WHERE snap_date = ? AND has_fl = 0",
+    rows = con.execute(f"SELECT * FROM item_snapshots s WHERE snap_date = ? AND {never_fl('s')}",
                        (today,)).fetchall()
     if not rows:
         return []

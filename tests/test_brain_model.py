@@ -48,9 +48,16 @@ def test_model_that_beats_the_rule_is_trusted(tmp_path, monkeypatch):
         reports, states = rng.randint(1, 60), rng.randint(1, 12)
         return reports > 30 and states > 6, reports, states, rng.randint(0, 5)
     _history(con, item)
-    rep = learn.train(con)
+    rep = learn.train(con)                      # first winning training: not enough on its own
     assert rep["trained"] and rep["model"] == "random forest"
-    assert rep["cv_auc"] > rep["baseline_auc"] and rep["beats_rule"] and rep["reliable"]
+    assert rep["cv_auc"] > rep["baseline_auc"] and rep["beats_rule"]
+    assert rep["streak"] == 1 and not rep["reliable"] and "1 de 3 días seguidos" in learn.not_yet(rep)
+    # two earlier trainings that also beat chance and the rule (picks need STREAK_DAYS in a row)
+    _last = date.fromisoformat(con.execute("SELECT MAX(snap_date) FROM item_snapshots").fetchone()[0])
+    con.executemany("INSERT INTO model_runs VALUES (?, 0.9, 0.5, 1, 1)",
+                    [((_last - timedelta(days=k)).isoformat(),) for k in (2, 1)])
+    rep = learn.train(con)                      # same day retrained: still one streak day per date
+    assert rep["streak"] == 3 and rep["reliable"]
 
 
 def test_model_that_does_not_beat_the_rule_is_hidden(tmp_path, monkeypatch):
@@ -83,3 +90,32 @@ def test_not_yet_explains_chance_first():
     assert learn.not_yet({"beats_chance": False, "baseline_auc": 0.8}) == "aún no supera al azar"
     assert "regla simple (AUC 0.8)" in learn.not_yet({"beats_chance": True, "baseline_auc": 0.8})
     assert learn.not_yet({"cv_auc": 0.4}) == "aún no supera al azar"        # older reports
+
+
+def test_a_losing_day_resets_the_streak(tmp_path, monkeypatch):
+    con = _con(tmp_path, monkeypatch)
+    _last = date(2026, 9, 1) + timedelta(days=27)   # last snapshot day of _history()
+    con.executemany("INSERT INTO model_runs VALUES (?, ?, 0.5, 1, ?)",
+                    [((_last - timedelta(days=k)).isoformat(), a, w) for k, a, w in ((3, 0.9, 1), (2, 0.4, 0), (1, 0.9, 1))])
+
+    def item(i, rng):
+        reports, states = rng.randint(1, 60), rng.randint(1, 12)
+        return reports > 30 and states > 6, reports, states, rng.randint(0, 5)
+    _history(con, item)
+    rep = learn.train(con)
+    assert rep["beats_rule"] and rep["streak"] == 2 and not rep["reliable"]
+
+
+def test_a_day_without_training_ends_the_streak(tmp_path, monkeypatch):
+    con = _con(tmp_path, monkeypatch)
+
+    def item(i, rng):
+        reports, states = rng.randint(1, 60), rng.randint(1, 12)
+        return reports > 30 and states > 6, reports, states, rng.randint(0, 5)
+    _history(con, item)
+    last = date.fromisoformat(con.execute("SELECT MAX(snap_date) FROM item_snapshots").fetchone()[0])
+    # wins 5 and 4 days ago, nothing logged 3..1 days ago (not trained), wins today
+    con.executemany("INSERT INTO model_runs VALUES (?, 0.9, 0.5, 1, 1)",
+                    [((last - timedelta(days=k)).isoformat(),) for k in (5, 4)])
+    rep = learn.train(con)
+    assert rep["beats_rule"] and rep["streak"] == 1 and not rep["reliable"]

@@ -73,7 +73,7 @@ jobs:
           pip install pytest==8.3.4 pyyaml==6.0.2 >/dev/null
           python -m pytest -q -W ignore::UserWarning tests/test_brain.py tests/test_brain_e2e.py \
             tests/test_brain_alert.py tests/test_brain_insights.py tests/test_brain_guard.py tests/test_brain_model.py \
-            tests/test_brain_ppm.py tests/test_brain_sources.py 2>&1 | tee selftest.log
+            tests/test_brain_ppm.py tests/test_brain_sources.py tests/test_brain_consistency.py 2>&1 | tee selftest.log
 
       - name: Simulated failure (test only)
         id: simulated

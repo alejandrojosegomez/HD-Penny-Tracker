@@ -46,6 +46,10 @@ def _simulate(con, days=30, items=60):
 def test_full_daily_cycle(tmp_path, monkeypatch):
     con = _setup(tmp_path, monkeypatch)
     _simulate(con)
+    # two earlier trainings that also beat chance and the rule (picks need STREAK_DAYS in a row)
+    _last = date.fromisoformat(con.execute("SELECT MAX(snap_date) FROM item_snapshots").fetchone()[0])
+    con.executemany("INSERT INTO model_runs VALUES (?, 0.9, 0.5, 1, 1)",
+                    [((_last - timedelta(days=k)).isoformat(),) for k in (2, 1)])
 
     rep = brain.run_daily(con)
     assert rep["trained"], rep["status"]

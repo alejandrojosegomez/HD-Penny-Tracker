@@ -60,13 +60,13 @@ def build(con, counts: dict, rep: dict) -> str:
 
 def caption(con, counts: dict, rep: dict, limit: int = 1024) -> str:
     """Compact HTML summary that fits in a Telegram caption (1024 chars)."""
-    e = html.escape
+    e = lambda s: html.escape(s, quote=False)   # Telegram HTML only needs < > & escaped
     hot = community.hottest(con, days=7, limit=40)
     fl = [r for r in hot if r["states"] and "FL" in r["states"].split(",")]
     spread = rep.get("spreading") or []
     total = con.execute("SELECT COUNT(DISTINCT sku) FROM community_reports").fetchone()[0]
-    new = con.execute("SELECT COUNT(*) FROM (SELECT sku, MIN(date(first_collected)) d FROM community_reports GROUP BY sku) "
-                      "WHERE d = date('now', 'localtime')").fetchone()[0]
+    today = con.execute("SELECT date('now', 'localtime')").fetchone()[0]
+    new, backfilled = community.new_and_backfilled(con, today)
     days = rep.get("snapshot_days", 0)
     target = brain.HORIZON_DAYS + 1
 
@@ -81,7 +81,8 @@ def caption(con, counts: dict, rep: dict, limit: int = 1024) -> str:
 
     head = [f"✅ <b>Actualización lista</b> · día {days}"
             + ("" if rep.get("trained") else f" de {target}"),
-            f"📦 {total} productos · {new} nuevos hoy", ""]
+            f"📦 {total} productos · {new} nuevos hoy"
+            + (f" · {backfilled} agregados del historial" if backfilled else ""), ""]
     if rep.get("trained") and rep.get("reliable", True):
         brain_l = [f"🧠 <b>Modelo entrenado</b> · AUC {rep['cv_auc']}"]
         brain_l += [f"🔮 {p*100:.0f}% {e(n[:30])} <code>{s}</code>" for p, s, n in rep["predictions"][:3]]
@@ -113,7 +114,7 @@ def caption(con, counts: dict, rep: dict, limit: int = 1024) -> str:
 
 def weekly_message(con, rep: dict) -> str:
     from . import insights
-    e = html.escape
+    e = lambda s: html.escape(s, quote=False)   # Telegram HTML only needs < > & escaped
     w = insights.weekly(con)
     lines = ["📅 <b>Resumen de la semana</b> · Penny Brain", "",
              f"📦 {w['new_products']} productos nuevos esta semana",
@@ -136,7 +137,7 @@ def export_products(con) -> None:
     """brain/products.csv: one row per product with its latest numbers, for Excel/Sheets."""
     last = con.execute("SELECT MAX(snap_date) FROM item_snapshots").fetchone()[0]
     rows = con.execute(
-        """SELECT c.sku, MAX(c.name) name, MAX(c.internet_number) internet_number, MAX(c.retail) retail,
+        f"""SELECT c.sku, {community.best_name('c')} name, MAX(c.internet_number) internet_number, MAX(c.retail) retail,
                   MIN(c.reported_at) first_reported, MAX(c.reported_at) last_reported,
                   GROUP_CONCAT(DISTINCT c.source) sources,
                   s.report_count, s.n_states, s.has_fl, s.states_gain_7d, s.reports_gain_7d
