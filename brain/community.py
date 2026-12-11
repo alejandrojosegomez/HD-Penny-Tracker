@@ -348,6 +348,49 @@ def merge_upc_rows(con: sqlite3.Connection) -> int:
     return len(rows)
 
 
+NEW_WINDOW_DAYS = 7
+
+
+def new_and_backfilled(con: sqlite3.Connection, first_day: str, last_day: str | None = None) -> tuple[int, int]:
+    """Products first collected between first_day and last_day (inclusive), split into new
+    ones (first reported at most NEW_WINDOW_DAYS before they were collected; a dated list read
+    more than a week late would count as backfill) and backfilled
+    ones (old reports that only reached us now, e.g. on 2026-12-10, when the brain started
+    reading PennyRecon's full data file, 149 of the 156 "new" products were over a month old)."""
+    row = con.execute(
+        """SELECT SUM(r >= date(d, ?)), SUM(r < date(d, ?)) FROM (
+               SELECT MIN(date(first_collected)) d, MIN(date(reported_at)) r
+               FROM community_reports GROUP BY sku)
+           WHERE d BETWEEN ? AND ?""",
+        (f"-{NEW_WINDOW_DAYS} day", f"-{NEW_WINDOW_DAYS} day", first_day, last_day or first_day)).fetchone()
+    return int(row[0] or 0), int(row[1] or 0)
+
+
+def best_name(alias: str) -> str:
+    """SQL for the most complete name any source gave a SKU (the longest one). MAX(name) picked
+    the alphabetically last, e.g. "ONE+ HP 18V…" over "RYOBI ONE+ HP 18V…"."""
+    return (f"(SELECT n.name FROM community_reports n WHERE n.sku = {alias}.sku AND COALESCE(n.name, '') != '' "
+            f"ORDER BY length(n.name) DESC, n.name LIMIT 1)")
+
+
+def first_seen(con: sqlite3.Connection) -> dict[str, str]:
+    """Earliest first_collected per SKU, across all sources."""
+    return {r[0]: r[1] for r in con.execute(
+        "SELECT sku, MIN(first_collected) FROM community_reports GROUP BY sku")}
+
+
+def restore_first_seen(con: sqlite3.Connection, source: str, seen: dict[str, str]) -> int:
+    """After repair_dates deletes and add_reports re-adds a source's rows, give the re-added
+    rows back the date the product was first collected. Without this, on 2026-11-30 the
+    repair made 54 known products look new (57 "nuevos" instead of 3)."""
+    n = 0
+    for sku, first in seen.items():
+        n += con.execute("UPDATE community_reports SET first_collected = ? WHERE source = ? AND sku = ? "
+                         "AND first_collected > ?", (first, source, sku, first)).rowcount
+    con.commit()
+    return n
+
+
 def purge_source(con: sqlite3.Connection, source: str) -> dict[str, int]:
     """Removes everything a dropped source contributed: its reports, plus the daily snapshots
     and logged predictions of items that no other source has reported. Items that other
@@ -379,11 +422,18 @@ def collect(con: sqlite3.Connection | None = None, sources=SOURCES) -> dict[str,
             items = fetch_items(name, url, today)
             if resolve_upcs(con, items):
                 print(f"[community] {name}: matched UPC barcodes to known SKUs")
+            if name in DATED_SOURCES:      # only the source's re-added rows can lose their date
+                skus = {it["sku"] for it in items}
+                seen = {k: v for k, v in first_seen(con).items() if k in skus}
+            else:
+                seen = {}
             if name in DATED_SOURCES:
                 fixed = repair_dates(con, name, items)
                 if fixed:
                     print(f"[community] {name}: removed {fixed} rows saved with the wrong list date")
             add_reports(con, name, items, url)
+            if seen:
+                restore_first_seen(con, name, seen)
             counts[name] = len(items)
             con.execute("INSERT INTO collect_runs (source, ran_at, status, items) VALUES (?,?,?,?)",
                         (name, datetime.now().isoformat(timespec="seconds"), "ok", len(items)))
@@ -421,12 +471,12 @@ def hottest(con: sqlite3.Connection, days: int = 14, limit: int = 25) -> list[sq
     states is every state any of the item's recent rows mentions (comma list, may repeat):
     taking only one row's list missed Florida for items whose FL report was on another day."""
     return con.execute(
-        """SELECT sku, MAX(name) AS name, MAX(internet_number) AS internet_number,
+        f"""SELECT sku, {best_name('c')} AS name, MAX(internet_number) AS internet_number,
                   MAX(retail) AS retail, COUNT(DISTINCT source) AS sources,
                   COALESCE(MAX(report_count), 0) AS reports, MAX(receipt_confirmed) AS receipt,
                   MAX(reported_at) AS last_seen, GROUP_CONCAT(DISTINCT source) AS seen_on,
                   GROUP_CONCAT(states, ',') AS states
-           FROM community_reports
+           FROM community_reports c
            WHERE date(reported_at) >= date('now', 'localtime', ?)
            GROUP BY sku
            ORDER BY sources DESC, receipt DESC, reports DESC, last_seen DESC

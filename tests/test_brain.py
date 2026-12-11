@@ -149,6 +149,6 @@ def test_trains_on_day_15_with_few_examples_but_hides_a_coin_flip_model(tmp_path
     rep["predictions"] = [(0.9, "1", "bag")]
     rep["reliable"] = False
     text = run.caption(con, {"pennyrecon": 1}, rep)
-    assert "aún no supera" in text and "🔮" not in text
+    assert "🔮" not in text and ("aún no supera" in text or "días seguidos" in text)
     rep["reliable"] = True
     assert "🔮" in run.caption(con, {"pennyrecon": 1}, rep)

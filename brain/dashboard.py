@@ -26,12 +26,11 @@ def history(con) -> list[dict]:
     for d in days:
         total = con.execute("SELECT COUNT(DISTINCT sku) FROM community_reports "
                             "WHERE date(first_collected) <= ?", (d,)).fetchone()[0]
-        new = con.execute("SELECT COUNT(*) FROM (SELECT sku, MIN(date(first_collected)) d FROM community_reports GROUP BY sku) "
-                          "WHERE d = ?", (d,)).fetchone()[0]
+        new, _ = community.new_and_backfilled(con, d)
         active = con.execute("SELECT items FROM snapshot_runs WHERE snap_date = ?", (d,)).fetchone()[0]
         fl = con.execute("SELECT COUNT(*) FROM item_snapshots WHERE snap_date = ? AND has_fl = 1",
                          (d,)).fetchone()[0]
-        spread = con.execute("SELECT COUNT(*) FROM item_snapshots WHERE snap_date = ? AND has_fl = 0 "
+        spread = con.execute(f"SELECT COUNT(*) FROM item_snapshots s WHERE snap_date = ? AND {brain.never_fl('s')} "
                              "AND states_gain_7d > 0", (d,)).fetchone()[0]
         src = {r[0]: r[1] for r in con.execute(
             "SELECT source, MAX(CASE WHEN status='ok' THEN items ELSE -1 END) FROM collect_runs "
@@ -199,7 +198,7 @@ def render(con, counts: dict, rep: dict) -> None:
         if i == len(hist) and trained:
             st = f"🧠 entrenado · AUC {rep['cv_auc']}"
         elif i >= TARGET_DAYS:
-            st = "🧠 aprendiendo"
+            st = "🧠 entrenado" if trained else "🧠 aprendiendo"     # it retrains every day from day 15
         else:
             st = "✅ listo" if all(v != -1 for v in h["sources"].values()) else "⚠️ fuente con error"
         p = _report_path(h["date"])
@@ -211,7 +210,9 @@ def render(con, counts: dict, rep: dict) -> None:
     for k in range(1, upcoming + 1):
         n = days + k
         d = (last + timedelta(days=k)).isoformat()
-        if k == 1:
+        if k == 1 and days >= TARGET_DAYS:
+            st = "⏳ próxima corrida"                     # no countdown left: just tomorrow's run
+        elif k == 1:
             st = f"`{_bar(done, TARGET_DAYS, 10)}` 🔄 en progreso"
         else:
             st = f"`{_bar(0, 1, 10)}` ⏳ pendiente"
@@ -222,7 +223,7 @@ def render(con, counts: dict, rep: dict) -> None:
     if trained and rep.get("reliable", True):
         head = f"🟢 **Modelo entrenado** · AUC {rep['cv_auc']}"
     elif trained:
-        head = (f"🟠 **Modelo entrenado con pocos ejemplos** · AUC {rep['cv_auc']}. Todavía {brain.not_yet(rep)}: "
+        head = (f"🟠 **Modelo entrenado con pocos ejemplos** · AUC {rep['cv_auc']} · {brain.not_yet(rep)}: "
                 f"sigue entrenando cada día y sus predicciones aparecen cuando le gane al azar "
                 f"(AUC {brain.MIN_AUC}) y a la regla simple.")
     elif rep.get("waiting_for") == "examples":
@@ -243,7 +244,13 @@ def render(con, counts: dict, rep: dict) -> None:
         dash += ["## 🔥 Se están extendiendo (aún no en Florida)", ""] + _spread_table(spread[:5]) + [""]
     dash += ["<sub>Productos = total en la base · Nuevos = vistos por primera vez ese día · "
              "En FL = activos reportados en Florida · Extendiéndose = sin FL todavía pero ganando estados "
-             "en los últimos 7 días · Aciertos = cuántas de esas listas llegaron a Florida en 14 días. "
+             "en los últimos 7 días · Aciertos = cuántos productos de esas listas llegaron a Florida en 14 días "
+             "(cada producto cuenta una vez, desde el primer día que apareció en la lista). "
+             "Nuevos solo cuenta productos reportados por primera vez en los últimos 7 días; los productos "
+             "viejos que llegan de golpe (el 2026-12-10, al leer el archivo completo de PennyRecon) suman a "
+             "Productos pero no a Nuevos. "
+             "Desde el 2026-11-29 Paydirt ya no es fuente y sus productos se quitaron, así que los totales "
+             "de días anteriores son menores que los que se enviaron por Telegram esos días. "
              "Datos para Excel: [products.csv](products.csv) · "
              "Todos los reportes: [reports/](reports/README.md)</sub>", ""]
     (ROOT / "README.md").write_text("\n".join(dash), encoding="utf-8")
