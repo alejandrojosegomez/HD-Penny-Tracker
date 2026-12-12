@@ -2,9 +2,9 @@
 
 Se actualiza solo una vez al día por la mañana (Florida) y te manda el resumen por Telegram.
 
-🟠 **Modelo entrenado con pocos ejemplos** · AUC 0.826 · aún no supera a la regla simple (AUC 0.894): sigue entrenando cada día y sus predicciones aparecen cuando le gane al azar (AUC 0.6) y a la regla simple.
+🟠 **Modelo entrenado con pocos ejemplos** · AUC 0.827 · aún no supera a la regla simple (AUC 0.897): sigue entrenando cada día y sus predicciones aparecen cuando le gane al azar (AUC 0.6) y a la regla simple.
 
-🎯 Aciertos: extendiéndose 4/24 (17%) · al azar 4%
+🎯 Aciertos: extendiéndose 4/25 (16%) · al azar 4%
 
 ## 📅 Registro diario
 
@@ -36,17 +36,18 @@ Se actualiza solo una vez al día por la mañana (Florida) y te manda el resumen
 | 24 | 2026-12-08 | 🧠 entrenado | 446 | 14 | 34 | 13 | [ver](reports/2026/12/2026-12-08.md) |
 | 25 | 2026-12-09 | 🧠 entrenado | 451 | 5 | 34 | 13 | [ver](reports/2026/12/2026-12-09.md) |
 | 26 | 2026-12-10 | 🧠 entrenado | 607 | 7 | 34 | 11 | [ver](reports/2026/12/2026-12-10.md) |
-| 27 | 2026-12-11 | 🧠 entrenado · AUC 0.826 | 611 | 4 | 34 | 12 | [ver](reports/2026/12/2026-12-11.md) |
-| 28 | 2026-12-12 | ⏳ próxima corrida | | | | | |
+| 27 | 2026-12-11 | 🧠 entrenado | 611 | 4 | 34 | 12 | [ver](reports/2026/12/2026-12-11.md) |
+| 28 | 2026-12-12 | 🧠 entrenado · AUC 0.827 | 618 | 7 | 44 | 11 | [ver](reports/2026/12/2026-12-12.md) |
+| 29 | 2026-12-13 | ⏳ próxima corrida | | | | | |
 
 ## 🔥 Se están extendiendo (aún no en Florida)
 
 | # | Producto | SKU | Estados ganados (7 días) | Estados | Reportes |
 |--:|---|---|:-:|--:|--:|
-| 1 | [Gardener's Choice 8-Pattern Metal Sprinkler with Swivel Conn…](https://www.homedepot.com/s/1004714544) | `1004714544` | **+4** | 6 | 6 |
-| 2 | [Gorilla Floor Protection Gorilla Outdoor Clear Sleeve Rect S…](https://www.homedepot.com/s/1010861870) | `1010861870` | **+3** | 6 | 8 |
-| 3 | [ONE+ HP 18V Cordless Pet Stick Vacuum Cleaner Kit w/ Battery…](https://www.homedepot.com/s/1007473601) | `1007473601` | **+2** | 16 | 36 |
-| 4 | [PRO Thumb Control Adjustable Tip Nozzle](https://www.homedepot.com/s/1010028536) | `1010028536` | **+2** | 3 | 4 |
-| 5 | [Shire Mount Maple 22 MIL x 8.7 in. W x 59 in. L Click Lock W…](https://www.homedepot.com/s/1010435370) | `1010435370` | **+2** | 3 | 3 |
+| 1 | [Paige Semi Professional Single Handle Pull-Down Kitchen Fauc…](https://www.homedepot.com/s/1014896259) | `1014896259` | **+2** | 7 | 10 |
+| 2 | [Gardener's Choice 8-Pattern Metal Sprinkler with Swivel Conn…](https://www.homedepot.com/s/1004714544) | `1004714544` | **+2** | 6 | 6 |
+| 3 | [PRO Thumb Control Adjustable Tip Nozzle](https://www.homedepot.com/s/1010028536) | `1010028536` | **+2** | 3 | 4 |
+| 4 | [Shire Mount Maple 22 MIL x 8.7 in. W x 59 in. L Click Lock W…](https://www.homedepot.com/s/1010435370) | `1010435370` | **+2** | 3 | 3 |
+| 5 | [ONE+ HP 18V Cordless Pet Stick Vacuum Cleaner Kit w/ Battery…](https://www.homedepot.com/s/1007473601) | `1007473601` | **+1** | 16 | 36 |
 
 <sub>Productos = total en la base · Nuevos = vistos por primera vez ese día · En FL = activos reportados en Florida · Extendiéndose = sin FL todavía pero ganando estados en los últimos 7 días · Aciertos = cuántos productos de esas listas llegaron a Florida en 14 días (cada producto cuenta una vez, desde el primer día que apareció en la lista). Nuevos solo cuenta productos reportados por primera vez en los últimos 7 días; los productos viejos que llegan de golpe (el 2026-12-10, al leer el archivo completo de PennyRecon) suman a Productos pero no a Nuevos. Desde el 2026-11-29 Paydirt ya no es fuente y sus productos se quitaron, así que los totales de días anteriores son menores que los que se enviaron por Telegram esos días. Datos para Excel: [products.csv](products.csv) · Todos los reportes: [reports/](reports/README.md)</sub>
