@@ -2,9 +2,9 @@
 
 Se actualiza solo una vez al día por la mañana (Florida) y te manda el resumen por Telegram.
 
-🟠 **Modelo entrenado con pocos ejemplos** · AUC 0.838 · aún no supera a la regla simple (AUC 0.9): sigue entrenando cada día y sus predicciones aparecen cuando le gane al azar (AUC 0.6) y a la regla simple.
+🟠 **Modelo entrenado con pocos ejemplos** · AUC 0.82 · aún no supera a la regla simple (AUC 0.9): sigue entrenando cada día y sus predicciones aparecen cuando le gane al azar (AUC 0.6) y a la regla simple.
 
-🎯 Aciertos: extendiéndose 4/26 (15%) · al azar 4%
+🎯 Aciertos: extendiéndose 4/28 (14%) · modelo 0/8 (0%) · al azar 4%
 
 ## 📅 Registro diario
 
@@ -38,17 +38,18 @@ Se actualiza solo una vez al día por la mañana (Florida) y te manda el resumen
 | 26 | 2026-12-10 | 🧠 entrenado | 607 | 7 | 34 | 11 | [ver](reports/2026/12/2026-12-10.md) |
 | 27 | 2026-12-11 | 🧠 entrenado | 611 | 4 | 34 | 12 | [ver](reports/2026/12/2026-12-11.md) |
 | 28 | 2026-12-12 | 🧠 entrenado | 618 | 7 | 44 | 11 | [ver](reports/2026/12/2026-12-12.md) |
-| 29 | 2026-12-13 | 🧠 entrenado · AUC 0.838 | 621 | 3 | 42 | 11 | [ver](reports/2026/12/2026-12-13.md) |
-| 30 | 2026-12-14 | ⏳ próxima corrida | | | | | |
+| 29 | 2026-12-13 | 🧠 entrenado | 621 | 3 | 42 | 11 | [ver](reports/2026/12/2026-12-13.md) |
+| 30 | 2026-12-14 | 🧠 entrenado · AUC 0.82 | 624 | 3 | 44 | 10 | [ver](reports/2026/12/2026-12-14.md) |
+| 31 | 2026-12-15 | ⏳ próxima corrida | | | | | |
 
 ## 🔥 Se están extendiendo (aún no en Florida)
 
 | # | Producto | SKU | Estados ganados (7 días) | Estados | Reportes |
 |--:|---|---|:-:|--:|--:|
-| 1 | [Paige Semi Professional Single Handle Pull-Down Kitchen Fauc…](https://www.homedepot.com/s/1014896259) | `1014896259` | **+2** | 7 | 10 |
+| 1 | [Paige Semi Professional Single Handle Pull-Down Kitchen Fauc…](https://www.homedepot.com/s/1014896259) | `1014896259` | **+2** | 7 | 11 |
 | 2 | [Gardener's Choice 8-Pattern Metal Sprinkler with Swivel Conn…](https://www.homedepot.com/s/1004714544) | `1004714544` | **+2** | 6 | 6 |
 | 3 | [PRO Thumb Control Adjustable Tip Nozzle](https://www.homedepot.com/s/1010028536) | `1010028536` | **+2** | 3 | 4 |
 | 4 | [15 Amp Single Outlet GFCI Adapter, 3-Prong Grounded GFCI Ada…](https://www.homedepot.com/s/1008139552) | `1008139552` | **+2** | 3 | 3 |
-| 5 | [Shire Mount Maple 22 MIL x 8.7 in. W x 59 in. L Click Lock W…](https://www.homedepot.com/s/1010435370) | `1010435370` | **+2** | 3 | 3 |
+| 5 | [9 in. 8 TPI Steel Demon AMPED Carbide Reciprocating Saw Blad…](https://www.homedepot.com/s/1013121020) | `1013121020` | **+1** | 8 | 9 |
 
 <sub>Productos = total en la base · Nuevos = vistos por primera vez ese día · En FL = activos reportados en Florida · Extendiéndose = sin FL todavía pero ganando estados en los últimos 7 días · Aciertos = cuántos productos de esas listas llegaron a Florida en 14 días (cada producto cuenta una vez, desde el primer día que apareció en la lista). Nuevos solo cuenta productos reportados por primera vez en los últimos 7 días; los productos viejos que llegan de golpe (el 2026-12-10, al leer el archivo completo de PennyRecon) suman a Productos pero no a Nuevos. Desde el 2026-11-29 Paydirt ya no es fuente y sus productos se quitaron, así que los totales de días anteriores son menores que los que se enviaron por Telegram esos días. Datos para Excel: [products.csv](products.csv) · Todos los reportes: [reports/](reports/README.md)</sub>
