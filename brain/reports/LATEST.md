@@ -1,21 +1,21 @@
-# 🧠 Reporte del cerebro — 2026-12-16
+# 🧠 Reporte del cerebro — 2026-12-17
 
 [← Panel](../README.md) · [Todos los reportes](README.md)
 
 | Productos en la base | Nuevos hoy | Activos (14 días) | En Florida (14 días) | Extendiéndose |
 |:-:|:-:|:-:|:-:|:-:|
-| **636** | **3** | **108** | **46** | **7** |
+| **636** | **0** | **107** | **46** | **7** |
 
-**Modelo:** 🟠 Entrenado con pocos ejemplos · AUC **0.829** (aún no supera a la regla simple (AUC 0.893); sus predicciones se muestran cuando le gane al azar y a la regla simple)
+**Modelo:** 🟠 Entrenado con pocos ejemplos · AUC **0.843** (aún no supera a la regla simple (AUC 0.885); sus predicciones se muestran cuando le gane al azar y a la regla simple)
 
-**🎯 Aciertos: extendiéndose 4/30 (13%) · modelo 0/9 (0%) · al azar 5%**
+**🎯 Aciertos: extendiéndose 5/35 (14%) · modelo 0/9 (0%) · al azar 6%**
 
 ## 🔥 Se están extendiendo (aún no en Florida)
 
 | # | Producto | SKU | Estados ganados (7 días) | Estados | Reportes |
 |--:|---|---|:-:|--:|--:|
 | 1 | [Paige Semi Professional Single Handle Pull-Down Kitchen Fauc…](https://www.homedepot.com/s/1014896259) | `1014896259` | **+2** | 7 | 11 |
-| 2 | [15 Amp Single Outlet GFCI Adapter, 3-Prong Grounded GFCI Ada…](https://www.homedepot.com/s/1008139552) | `1008139552` | **+2** | 3 | 3 |
+| 2 | [15 Amp Single Outlet GFCI Adapter, 3-Prong Grounded GFCI Ada…](https://www.homedepot.com/s/1008139552) | `1008139552` | **+1** | 3 | 3 |
 | 3 | [BBQ Oak Blend All-Natural Wood Grilling Pellets (20 lb. Bag)](https://www.homedepot.com/s/1005138294) | `1005138294` | **+1** | 2 | 2 |
 | 4 | [Multi-Adjustable Garden Watering Set](https://www.homedepot.com/s/1008589516) | `1008589516` | **+1** | 2 | 2 |
 | 5 | [PACKOUT 22 in. Modular 3-Drawer Multi Drawer Tool Box with M…](https://www.homedepot.com/s/1010073920) | `1010073920` | **+1** | 2 | 2 |

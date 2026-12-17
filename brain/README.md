@@ -2,9 +2,9 @@
 
 Se actualiza solo una vez al día por la mañana (Florida) y te manda el resumen por Telegram.
 
-🟠 **Modelo entrenado con pocos ejemplos** · AUC 0.829 · aún no supera a la regla simple (AUC 0.893): sigue entrenando cada día y sus predicciones aparecen cuando le gane al azar (AUC 0.6) y a la regla simple.
+🟠 **Modelo entrenado con pocos ejemplos** · AUC 0.843 · aún no supera a la regla simple (AUC 0.885): sigue entrenando cada día y sus predicciones aparecen cuando le gane al azar (AUC 0.6) y a la regla simple.
 
-🎯 Aciertos: extendiéndose 4/30 (13%) · modelo 0/9 (0%) · al azar 5%
+🎯 Aciertos: extendiéndose 5/35 (14%) · modelo 0/9 (0%) · al azar 6%
 
 ## 📅 Registro diario
 
@@ -33,7 +33,7 @@ Se actualiza solo una vez al día por la mañana (Florida) y te manda el resumen
 | 21 | 2026-12-05 | 🧠 entrenado | 428 | 1 | 29 | 13 | [ver](reports/2026/12/2026-12-05.md) |
 | 22 | 2026-12-06 | 🧠 entrenado | 431 | 3 | 31 | 13 | [ver](reports/2026/12/2026-12-06.md) |
 | 23 | 2026-12-07 | 🧠 entrenado | 432 | 1 | 31 | 13 | [ver](reports/2026/12/2026-12-07.md) |
-| 24 | 2026-12-08 | 🧠 entrenado | 446 | 14 | 34 | 13 | [ver](reports/2026/12/2026-12-08.md) |
+| 24 | 2026-12-08 | 🧠 entrenado | 446 | 13 | 34 | 13 | [ver](reports/2026/12/2026-12-08.md) |
 | 25 | 2026-12-09 | 🧠 entrenado | 451 | 5 | 34 | 13 | [ver](reports/2026/12/2026-12-09.md) |
 | 26 | 2026-12-10 | 🧠 entrenado | 607 | 7 | 34 | 11 | [ver](reports/2026/12/2026-12-10.md) |
 | 27 | 2026-12-11 | 🧠 entrenado | 611 | 4 | 34 | 12 | [ver](reports/2026/12/2026-12-11.md) |
@@ -41,15 +41,16 @@ Se actualiza solo una vez al día por la mañana (Florida) y te manda el resumen
 | 29 | 2026-12-13 | 🧠 entrenado | 621 | 3 | 42 | 11 | [ver](reports/2026/12/2026-12-13.md) |
 | 30 | 2026-12-14 | 🧠 entrenado | 624 | 3 | 44 | 10 | [ver](reports/2026/12/2026-12-14.md) |
 | 31 | 2026-12-15 | 🧠 entrenado | 633 | 9 | 46 | 7 | [ver](reports/2026/12/2026-12-15.md) |
-| 32 | 2026-12-16 | 🧠 entrenado · AUC 0.829 | 636 | 3 | 46 | 7 | [ver](reports/2026/12/2026-12-16.md) |
-| 33 | 2026-12-17 | ⏳ próxima corrida | | | | | |
+| 32 | 2026-12-16 | 🧠 entrenado | 636 | 3 | 46 | 7 | [ver](reports/2026/12/2026-12-16.md) |
+| 33 | 2026-12-17 | 🧠 entrenado · AUC 0.843 | 636 | 0 | 46 | 7 | [ver](reports/2026/12/2026-12-17.md) |
+| 34 | 2026-12-18 | ⏳ próxima corrida | | | | | |
 
 ## 🔥 Se están extendiendo (aún no en Florida)
 
 | # | Producto | SKU | Estados ganados (7 días) | Estados | Reportes |
 |--:|---|---|:-:|--:|--:|
 | 1 | [Paige Semi Professional Single Handle Pull-Down Kitchen Fauc…](https://www.homedepot.com/s/1014896259) | `1014896259` | **+2** | 7 | 11 |
-| 2 | [15 Amp Single Outlet GFCI Adapter, 3-Prong Grounded GFCI Ada…](https://www.homedepot.com/s/1008139552) | `1008139552` | **+2** | 3 | 3 |
+| 2 | [15 Amp Single Outlet GFCI Adapter, 3-Prong Grounded GFCI Ada…](https://www.homedepot.com/s/1008139552) | `1008139552` | **+1** | 3 | 3 |
 | 3 | [BBQ Oak Blend All-Natural Wood Grilling Pellets (20 lb. Bag)](https://www.homedepot.com/s/1005138294) | `1005138294` | **+1** | 2 | 2 |
 | 4 | [Multi-Adjustable Garden Watering Set](https://www.homedepot.com/s/1008589516) | `1008589516` | **+1** | 2 | 2 |
 | 5 | [PACKOUT 22 in. Modular 3-Drawer Multi Drawer Tool Box with M…](https://www.homedepot.com/s/1010073920) | `1010073920` | **+1** | 2 | 2 |
