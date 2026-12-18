@@ -2,7 +2,7 @@
 
 Se actualiza solo una vez al día por la mañana (Florida) y te manda el resumen por Telegram.
 
-🟠 **Modelo entrenado con pocos ejemplos** · AUC 0.843 · aún no supera a la regla simple (AUC 0.885): sigue entrenando cada día y sus predicciones aparecen cuando le gane al azar (AUC 0.6) y a la regla simple.
+🟠 **Modelo entrenado con pocos ejemplos** · AUC 0.833 · aún no supera a la regla simple (AUC 0.877): sigue entrenando cada día y sus predicciones aparecen cuando le gane al azar (AUC 0.6) y a la regla simple.
 
 🎯 Aciertos: extendiéndose 5/35 (14%) · modelo 0/9 (0%) · al azar 6%
 
@@ -42,8 +42,9 @@ Se actualiza solo una vez al día por la mañana (Florida) y te manda el resumen
 | 30 | 2026-12-14 | 🧠 entrenado | 624 | 3 | 44 | 10 | [ver](reports/2026/12/2026-12-14.md) |
 | 31 | 2026-12-15 | 🧠 entrenado | 633 | 9 | 46 | 7 | [ver](reports/2026/12/2026-12-15.md) |
 | 32 | 2026-12-16 | 🧠 entrenado | 636 | 3 | 46 | 7 | [ver](reports/2026/12/2026-12-16.md) |
-| 33 | 2026-12-17 | 🧠 entrenado · AUC 0.843 | 636 | 0 | 46 | 7 | [ver](reports/2026/12/2026-12-17.md) |
-| 34 | 2026-12-18 | ⏳ próxima corrida | | | | | |
+| 33 | 2026-12-17 | 🧠 entrenado | 636 | 0 | 46 | 7 | [ver](reports/2026/12/2026-12-17.md) |
+| 34 | 2026-12-18 | 🧠 entrenado · AUC 0.833 | 636 | 0 | 45 | 5 | [ver](reports/2026/12/2026-12-18.md) |
+| 35 | 2026-12-19 | ⏳ próxima corrida | | | | | |
 
 ## 🔥 Se están extendiendo (aún no en Florida)
 
@@ -53,6 +54,6 @@ Se actualiza solo una vez al día por la mañana (Florida) y te manda el resumen
 | 2 | [15 Amp Single Outlet GFCI Adapter, 3-Prong Grounded GFCI Ada…](https://www.homedepot.com/s/1008139552) | `1008139552` | **+1** | 3 | 3 |
 | 3 | [BBQ Oak Blend All-Natural Wood Grilling Pellets (20 lb. Bag)](https://www.homedepot.com/s/1005138294) | `1005138294` | **+1** | 2 | 2 |
 | 4 | [Multi-Adjustable Garden Watering Set](https://www.homedepot.com/s/1008589516) | `1008589516` | **+1** | 2 | 2 |
-| 5 | [PACKOUT 22 in. Modular 3-Drawer Multi Drawer Tool Box with M…](https://www.homedepot.com/s/1010073920) | `1010073920` | **+1** | 2 | 2 |
+| 5 | [Pro-Pad Sanding Sponge 2.88 in. x 4 in. x.5 in. Coarse, 150 …](https://www.homedepot.com/s/1012234028) | `1012234028` | **+1** | 2 | 2 |
 
 <sub>Productos = total en la base · Nuevos = vistos por primera vez ese día · En FL = activos reportados en Florida · Extendiéndose = sin FL todavía pero ganando estados en los últimos 7 días · Aciertos = cuántos productos de esas listas llegaron a Florida en 14 días (cada producto cuenta una vez, desde el primer día que apareció en la lista). Nuevos solo cuenta productos reportados por primera vez en los últimos 7 días; los productos viejos que llegan de golpe (el 2026-12-10, al leer el archivo completo de PennyRecon) suman a Productos pero no a Nuevos. Desde el 2026-11-29 Paydirt ya no es fuente y sus productos se quitaron, así que los totales de días anteriores son menores que los que se enviaron por Telegram esos días. Datos para Excel: [products.csv](products.csv) · Todos los reportes: [reports/](reports/README.md)</sub>

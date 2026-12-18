@@ -1,12 +1,12 @@
-# 🧠 Reporte del cerebro — 2026-12-17
+# 🧠 Reporte del cerebro — 2026-12-18
 
 [← Panel](../README.md) · [Todos los reportes](README.md)
 
 | Productos en la base | Nuevos hoy | Activos (14 días) | En Florida (14 días) | Extendiéndose |
 |:-:|:-:|:-:|:-:|:-:|
-| **636** | **0** | **107** | **46** | **7** |
+| **636** | **0** | **106** | **45** | **5** |
 
-**Modelo:** 🟠 Entrenado con pocos ejemplos · AUC **0.843** (aún no supera a la regla simple (AUC 0.885); sus predicciones se muestran cuando le gane al azar y a la regla simple)
+**Modelo:** 🟠 Entrenado con pocos ejemplos · AUC **0.833** (aún no supera a la regla simple (AUC 0.877); sus predicciones se muestran cuando le gane al azar y a la regla simple)
 
 **🎯 Aciertos: extendiéndose 5/35 (14%) · modelo 0/9 (0%) · al azar 6%**
 
@@ -18,12 +18,9 @@
 | 2 | [15 Amp Single Outlet GFCI Adapter, 3-Prong Grounded GFCI Ada…](https://www.homedepot.com/s/1008139552) | `1008139552` | **+1** | 3 | 3 |
 | 3 | [BBQ Oak Blend All-Natural Wood Grilling Pellets (20 lb. Bag)](https://www.homedepot.com/s/1005138294) | `1005138294` | **+1** | 2 | 2 |
 | 4 | [Multi-Adjustable Garden Watering Set](https://www.homedepot.com/s/1008589516) | `1008589516` | **+1** | 2 | 2 |
-| 5 | [PACKOUT 22 in. Modular 3-Drawer Multi Drawer Tool Box with M…](https://www.homedepot.com/s/1010073920) | `1010073920` | **+1** | 2 | 2 |
-| 6 | [Scalloped 1-5/8 in. (42 mm) Modern Gold T-Knob Cabinet Knob](https://www.homedepot.com/s/1011627706) | `1011627706` | **+1** | 2 | 2 |
-| 7 | [Pro-Pad Sanding Sponge 2.88 in. x 4 in. x.5 in. Coarse, 150 …](https://www.homedepot.com/s/1012234028) | `1012234028` | **+1** | 2 | 2 |
-| 8 | [ONE+ HP 18V Cordless Pet Stick Vacuum Cleaner Kit w/ Battery…](https://www.homedepot.com/s/1007473601) | `1007473601` | **+0** | 16 | 36 |
-| 9 | [12 in. Rough in Two-Piece 1.0 GPF/1.28 GPF Dual Flush Round …](https://www.homedepot.com/s/485194) | `485194` | **+0** | 4 | 6 |
-| 10 | [Dolancourt Tight Radius 33 in. Drop-In Single Bowl 18 Gauge …](https://www.homedepot.com/s/1008815237) | `1008815237` | **+0** | 1 | 2 |
+| 5 | [Pro-Pad Sanding Sponge 2.88 in. x 4 in. x.5 in. Coarse, 150 …](https://www.homedepot.com/s/1012234028) | `1012234028` | **+1** | 2 | 2 |
+| 6 | [12 in. Rough in Two-Piece 1.0 GPF/1.28 GPF Dual Flush Round …](https://www.homedepot.com/s/485194) | `485194` | **+0** | 4 | 6 |
+| 7 | [Dolancourt Tight Radius 33 in. Drop-In Single Bowl 18 Gauge …](https://www.homedepot.com/s/1008815237) | `1008815237` | **+0** | 1 | 2 |
 
 ## 📍 Reportados en Florida (últimos 7 días)
 

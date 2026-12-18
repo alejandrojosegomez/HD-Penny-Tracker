@@ -1,14 +1,13 @@
 sku,name,internet_number,retail,first_reported,last_reported,sources,reports,states,in_florida,states_gained_7d,reports_gained_7d,homedepot_link
-1008626687,Z320R 42 in. 21.5 HP Dual Hydrostatic Gas V-Twin Zero Turn Riding Lawn Mower,322097771,3836.99,2026-11-23,2026-12-16,pennyrecon,51,21,1,5,17,https://www.homedepot.com/s/1008626687
+1008626687,Z320R 42 in. 21.5 HP Dual Hydrostatic Gas V-Twin Zero Turn Riding Lawn Mower,322097771,3836.99,2026-11-23,2026-12-16,pennyrecon,51,21,1,5,16,https://www.homedepot.com/s/1008626687
 1005768829,Chelwood 13 in. Chrome Selectable LED Flush Mount,314508941,45.97,2026-12-11,2026-12-15,pennyrecon,10,8,1,5,7,https://www.homedepot.com/s/1005768829
 1012707432,Hedge Sweep Accessory,331965408,20.97,2026-12-07,2026-12-16,pennyrecon,3,4,1,3,2,https://www.homedepot.com/s/1012707432
 317603,Forte 1-Spray 5.5 in. Single Wall Mount Fixed Shower Head in Polished Chrome,207024459,49.98,2026-12-07,2026-12-15,"pennyrecon,ppm",10,5,1,2,7,https://www.homedepot.com/s/317603
 103256,Home Decorators Collection Port Oxford 8.12 in. 1-Light Oil-Rubbed Chestnut Hardwired Outdoor Wall Light Lantern Sconce with No Bulb Included,205196661,,2026-12-09,2026-12-11,pennyrecon,3,3,1,2,2,https://www.homedepot.com/s/103256
-168674,800 lb. Capacity D-Handle Hand Truck,100030159,79.0,2026-11-11,2026-12-14,"pennyrecon,ppm",186,31,1,1,25,https://www.homedepot.com/s/168674
+168674,800 lb. Capacity D-Handle Hand Truck,100030159,79.0,2026-11-11,2026-12-14,"pennyrecon,ppm",186,31,1,1,18,https://www.homedepot.com/s/168674
 1003565875,Wireless TV Headphones in Black,306315853,35.98,2026-09-08,2026-12-15,pennyrecon,69,21,1,1,3,https://www.homedepot.com/s/1003565875
 1006423739,Hazel Heights 24 in. 3-Light Black Rustic Farmhouse Bathroom Vanity Light,316704775,69.97,2026-11-13,2026-12-15,"pennyrecon,ppm",38,18,1,1,6,https://www.homedepot.com/s/1006423739
-1004823256,"Profile 27.9 cu. ft. Smart 4-Door French Door Refrigerator with Door-in-Door in Fingerprint resistant, stainless Steel",311411352,3399.0,2026-12-04,2026-12-10,"pennyrecon,ppm",12,9,1,1,2,https://www.homedepot.com/s/1004823256
-1010861870,Gorilla Floor Protection Gorilla Outdoor Clear Sleeve Rect Small Pads,328506197,8.4,2026-12-01,2026-12-11,"pennyrecon,ppm",9,7,1,1,2,https://www.homedepot.com/s/1010861870
+1010861870,Gorilla Floor Protection Gorilla Outdoor Clear Sleeve Rect Small Pads,328506197,8.4,2026-12-01,2026-12-11,"pennyrecon,ppm",9,7,1,1,1,https://www.homedepot.com/s/1010861870
 1010861874,"Gorilla Outdoor 1-1/2-in. Wrought Iron Chair Leg Caps, Berber, 8-pack",328506257,8.48,2026-12-02,2026-12-15,"pennyrecon,ppm",7,5,1,1,1,https://www.homedepot.com/s/1010861874
 1010359001,8 oz. Lodge Seasoning Spray,327136939,10.92,2026-12-07,2026-12-11,pennyrecon,3,3,1,1,1,https://www.homedepot.com/s/1010359001
 1000548241,25 lb. Pull Reversible Blue Magnetic Hook,205170406,18.95,2026-12-07,2026-12-11,pennyrecon,2,2,1,1,1,https://www.homedepot.com/s/1000548241
@@ -24,6 +23,7 @@ sku,name,internet_number,retail,first_reported,last_reported,sources,reports,sta
 1004871058,Alberson 5 in. Brushed Nickel 2-Light LED Sconce,311728493,99.97,2026-11-12,2026-12-05,"pennyrecon,ppm",27,17,1,0,0,https://www.homedepot.com/s/1004871058
 1014175343,Monaco Oak 22 MIL x 9.06 in. W x 48.03 in. L Click Lock Waterproof Vinyl Plank Flooring (21.15 sq. ft. /Case),336106074,63.24,2026-11-12,2026-12-06,"pennyrecon,ppm",19,10,1,0,0,https://www.homedepot.com/s/1014175343
 1011107956,40 in. x 40 in. Fire Blanket,329239649,14.27,2026-10-27,2026-12-15,"pennyrecon,ppm",15,10,1,0,0,https://www.homedepot.com/s/1011107956
+1004823256,"Profile 27.9 cu. ft. Smart 4-Door French Door Refrigerator with Door-in-Door in Fingerprint resistant, stainless Steel",311411352,3399.0,2026-12-04,2026-12-10,"pennyrecon,ppm",12,9,1,0,0,https://www.homedepot.com/s/1004823256
 307343,Square Pattern Sprinkler,203136226,10.99,2026-12-01,2026-12-07,"pennyrecon,ppm",9,6,1,0,0,https://www.homedepot.com/s/307343
 1006423742,Havelock 22.7 in. 1-Light Chrome Integrated LED Bathroom Vanity Light Bar with Clear Seedy Glass,316704753,99.97,2026-11-13,2026-12-15,"pennyrecon,ppm",8,5,1,0,0,https://www.homedepot.com/s/1006423742
 1012951109,Medium Anti-Vibration Work Glove,331064755,30.97,2026-10-25,2026-12-15,"pennyrecon,ppm",8,5,1,0,0,https://www.homedepot.com/s/1012951109
@@ -31,10 +31,9 @@ sku,name,internet_number,retail,first_reported,last_reported,sources,reports,sta
 1009951214,Adjustable Zinc Impact Sprinkler on Heavy-Duty Spike,326259923,7.98,2026-12-02,2026-12-07,"pennyrecon,ppm",6,5,1,0,0,https://www.homedepot.com/s/1009951214
 1010073922,PACKOUT 22 in. Modular 4-Drawer Tool Box with Metal Reinforced Corners and 50 lbs. Capacity,326480385,219.0,2026-11-30,2026-12-06,"pennyrecon,ppm",6,4,1,0,0,https://www.homedepot.com/s/1010073922
 1009458770,Dual Directional Soft White LED Plug-In Brushed Nickel Night Light with Automatic Dusk to Dawn,325062047,5.98,2026-12-02,2026-12-05,pennyrecon,4,3,1,0,0,https://www.homedepot.com/s/1009458770
-1005758013,Clifton 13 in. Brushed Nickel Selectable LED Flush Mount,314009804,34.97,2026-12-09,2026-12-11,pennyrecon,3,1,1,0,2,https://www.homedepot.com/s/1005758013
+1005758013,Clifton 13 in. Brushed Nickel Selectable LED Flush Mount,314009804,34.97,2026-12-09,2026-12-11,pennyrecon,3,1,1,0,1,https://www.homedepot.com/s/1005758013
 1010296587,Jiffy 25 Medium Peat Pellet Seed Starting Kit with SUPERTHRIVE and Labels,327324249,,2026-12-08,2026-12-08,pennyrecon,3,3,1,0,0,https://www.homedepot.com/s/1010296587
 1006891538,"H78 2-Pack Chainsaw Chain for 20in. Bar Fits Echo, Husqvarna, John Deere, Poulan, Jonsered, Craftsman, Makita and others",318457977,36.23,2026-12-14,2026-12-15,pennyrecon,2,1,1,0,1,https://www.homedepot.com/s/1006891538
-633453,#6 x 1 in Phillips Scavenger Head Coarse Thread Drywall Screw (5 lb. box),203553725,37.97,2026-12-03,2026-12-03,pennyrecon,2,2,1,0,0,https://www.homedepot.com/s/633453
 1005702576,Stetson 11 in. Transitional Satin Bronze 5CCT Integrated LED Flush Mount with Frosted Clear Glass Shade for Kitchen,314009683,29.97,2026-12-11,2026-12-11,pennyrecon,1,1,1,0,0,https://www.homedepot.com/s/1005702576
 1005702807,Chilton 13 in. Light Oil-Rubbed Bronze Adjustable CCT Integrated LED Ceiling Flush Mount Fixture with Glass Shade,314009704,34.97,2026-12-11,2026-12-11,pennyrecon,1,1,1,0,0,https://www.homedepot.com/s/1005702807
 1006608514,"S56 Chainsaw Chain for 16 in. Bar, Fits Makita, Echo, Husqvarna, Craftsman, Poulan and More (2-Pack)",317597000,23.73,2026-12-14,2026-12-14,pennyrecon,1,1,1,0,0,https://www.homedepot.com/s/1006608514
@@ -49,11 +48,8 @@ sku,name,internet_number,retail,first_reported,last_reported,sources,reports,sta
 1008139552,"15 Amp Single Outlet GFCI Adapter, 3-Prong Grounded GFCI Adapter Plug, for Indoor Use with Auto Reset, Yellow",321287355,16.99,2026-12-08,2026-12-12,pennyrecon,3,3,0,1,1,https://www.homedepot.com/s/1008139552
 1005138294,BBQ Oak Blend All-Natural Wood Grilling Pellets (20 lb. Bag),312450526,12.99,2026-12-12,2026-12-13,pennyrecon,2,2,0,1,1,https://www.homedepot.com/s/1005138294
 1008589516,Multi-Adjustable Garden Watering Set,322694683,42.98,2026-12-14,2026-12-15,pennyrecon,2,2,0,1,1,https://www.homedepot.com/s/1008589516
-1010073920,PACKOUT 22 in. Modular 3-Drawer Multi Drawer Tool Box with Metal Reinforced Corners and 50 lbs. Capacity,326479354,199.0,2026-12-02,2026-12-10,pennyrecon,2,2,0,1,1,https://www.homedepot.com/s/1010073920
-1011627706,Scalloped 1-5/8 in. (42 mm) Modern Gold T-Knob Cabinet Knob,330280068,2.97,2026-12-07,2026-12-10,pennyrecon,2,2,0,1,1,https://www.homedepot.com/s/1011627706
 1012234028,"Pro-Pad Sanding Sponge 2.88 in. x 4 in. x.5 in. Coarse, 150 Grit (9 Pack)",331452076,11.49,2026-12-09,2026-12-11,pennyrecon,2,2,0,1,1,https://www.homedepot.com/s/1012234028
-1007473601,"ONE+ HP 18V Cordless Pet Stick Vacuum Cleaner Kit w/ Battery, Charger, & ONE+ Cordless SWIFTClean Spot Cleaner",319713490,313.0,2026-11-01,2026-12-10,"pennyrecon,ppm",36,16,0,0,1,https://www.homedepot.com/s/1007473601
-1010028537,4000 sq. ft. Poly Base Oscillating Sprinkler,325874049,17.82,2026-12-01,2026-12-04,"pennyrecon,ppm",11,8,0,0,0,https://www.homedepot.com/s/1010028537
+1007473601,"ONE+ HP 18V Cordless Pet Stick Vacuum Cleaner Kit w/ Battery, Charger, & ONE+ Cordless SWIFTClean Spot Cleaner",319713490,313.0,2026-11-01,2026-12-10,"pennyrecon,ppm",36,16,0,0,0,https://www.homedepot.com/s/1007473601
 1013121020,9 in. 8 TPI Steel Demon AMPED Carbide Reciprocating Saw Blade for Thick Metal Cutting (2-Pack),333293856,19.88,2026-11-09,2026-12-07,"pennyrecon,ppm",9,8,0,0,0,https://www.homedepot.com/s/1013121020
 1002165889,Charcoal Grill Rake,300497366,24.99,2026-11-08,2026-12-06,pennyrecon,8,6,0,0,0,https://www.homedepot.com/s/1002165889
 1004714544,Gardener's Choice 8-Pattern Metal Sprinkler with Swivel Connection,311104170,9.97,2026-11-30,2026-12-15,"pennyrecon,ppm",6,6,0,0,0,https://www.homedepot.com/s/1004714544
@@ -70,7 +66,9 @@ sku,name,internet_number,retail,first_reported,last_reported,sources,reports,sta
 1008815237,Dolancourt Tight Radius 33 in. Drop-In Single Bowl 18 Gauge Stainless Steel Kitchen Sink with Pull-Down Faucet,323275407,369.0,2026-12-07,2026-12-13,pennyrecon,2,1,0,0,1,https://www.homedepot.com/s/1008815237
 1008832285,33 in. Drop-In 50/50 Double Bowl 20 Gauge Stainless Steel Kitchen Sink with Faucet,323052494,159.0,2026-09-02,2026-12-13,pennyrecon,2,2,0,0,0,https://www.homedepot.com/s/1008832285
 1009024341,33 in. Drop-In 60/40 Double Bowl 18 Gauge Stainless Steel Kitchen Sink with Pull-Down Faucet,323933585,329.0,2026-12-08,2026-12-08,pennyrecon,2,2,0,0,0,https://www.homedepot.com/s/1009024341
+1010073920,PACKOUT 22 in. Modular 3-Drawer Multi Drawer Tool Box with Metal Reinforced Corners and 50 lbs. Capacity,326479354,199.0,2026-12-02,2026-12-10,pennyrecon,2,2,0,0,0,https://www.homedepot.com/s/1010073920
 1010098895,Metal Pulsating Sprinkler with Tripod,326012652,36.09,2026-12-06,2026-12-06,pennyrecon,2,2,0,0,0,https://www.homedepot.com/s/1010098895
+1011627706,Scalloped 1-5/8 in. (42 mm) Modern Gold T-Knob Cabinet Knob,330280068,2.97,2026-12-07,2026-12-10,pennyrecon,2,2,0,0,0,https://www.homedepot.com/s/1011627706
 1013886092,Pro 33 in. Drop-In / Under Mount Double Bowl 18 Gauge Stainless Steel Kitchen Sink with Stainers,334844906,199.0,2026-12-07,2026-12-07,pennyrecon,2,2,0,0,0,https://www.homedepot.com/s/1013886092
 1015305214,"Craft Home Filtered Handheld Shower w/ Massage Brush, 15-Stage Chlorine Filtration, 3-Spray Settings, 60 in. Hose Silver",340159289,40.13,2026-12-15,2026-12-15,pennyrecon,2,2,0,0,0,https://www.homedepot.com/s/1015305214
 1000039934,Banbury 23 in. W x 26 in. H Oval Frameless Tilt Wall Bathroom Vanity Mirror in Brushed Nickel,204983583,89.98,2026-12-07,2026-12-07,pennyrecon,1,1,0,0,0,https://www.homedepot.com/s/1000039934
@@ -102,6 +100,7 @@ sku,name,internet_number,retail,first_reported,last_reported,sources,reports,sta
 1004296682,Smart Lighting White Motion Activated Outdoor Integrated LED Spotlight Battery,308537853,39.99,2026-11-14,2026-12-04,"pennyrecon,ppm",0,0,0,0,0,https://www.homedepot.com/s/1004296682
 1005143506,72 in. x 28.5 in. x 28.5 in. Premium Picnic Table Kit withTreated Legs,312443768,129.0,2026-11-04,2026-12-04,"pennyrecon,ppm",0,0,0,0,0,https://www.homedepot.com/s/1005143506
 1008778891,Maxfit Modular 3/8 in. Drive Right Angle Attachment,322889139,24.97,2026-11-11,2026-12-04,"pennyrecon,ppm",0,0,0,0,0,https://www.homedepot.com/s/1008778891
+1010028537,4000 sq. ft. Poly Base Oscillating Sprinkler,325874049,17.82,2026-12-01,2026-12-04,"pennyrecon,ppm",0,0,0,0,0,https://www.homedepot.com/s/1010028537
 1010861864,Gorilla Outdoor Wrap On Berber Pads Chair Glide,328506265,10.94,2026-12-01,2026-12-04,"pennyrecon,ppm",0,0,0,0,0,https://www.homedepot.com/s/1010861864
 1013045587,Brookhaven Heights Hickory 10 mm T x 7.6 in. W Waterproof Laminate Flooring (21.06 sq. ft./case),333011374,37.69,2026-11-08,2026-12-04,"pennyrecon,ppm",0,0,0,0,0,https://www.homedepot.com/s/1013045587
 1015277793,20 Gal. Heavy-Duty Moving and Storage Bag Gray Polypropylene (2-Pack),340956120,19.99,2026-10-27,2026-12-04,"pennyrecon,ppm",0,0,0,0,0,https://www.homedepot.com/s/1015277793
@@ -612,6 +611,7 @@ sku,name,internet_number,retail,first_reported,last_reported,sources,reports,sta
 564184,4-Tier Steel Wire Shelving Unit in Chrome (36 in. W x 54 in. H x 14 in. D),203846480,74.98,2026-11-23,2026-11-23,pennyrecon,,,,,,https://www.homedepot.com/s/564184
 566918,60-Watt Equivalent A19 Smart LED Color Changing Light Bulb Starter Kit (2 Bulbs and Bridge),341349707,142.99,2026-11-15,2026-11-16,pennyrecon,,,,,,https://www.homedepot.com/s/566918
 594924,32 in. x 80 in. Universal Copper Surface Mount Outswing Steel Security Door with Expanded Metal Screen,202809390,259.0,2026-11-09,2026-11-09,pennyrecon,,,,,,https://www.homedepot.com/s/594924
+633453,#6 x 1 in Phillips Scavenger Head Coarse Thread Drywall Screw (5 lb. box),203553725,37.97,2026-12-03,2026-12-03,pennyrecon,,,,,,https://www.homedepot.com/s/633453
 686826,"12 in. Rough In Two-Piece 1.28 GPF Single Flush Elongated Toilet in White, Seat Included",205116877,97.02,2026-10-29,2026-11-18,pennyrecon,,,,,,https://www.homedepot.com/s/686826
 699292,Soft-Spray Plastic Ring Sprinkler,100659312,4.98,2026-11-18,2026-11-18,pennyrecon,,,,,,https://www.homedepot.com/s/699292
 712534,800 ft. 10-Gauge Solid SD Bare Copper Grounding Wire,202304736,347.0,2026-10-01,2026-10-01,pennyrecon,,,,,,https://www.homedepot.com/s/712534
