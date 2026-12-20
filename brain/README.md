@@ -2,9 +2,9 @@
 
 Se actualiza solo una vez al día por la mañana (Florida) y te manda el resumen por Telegram.
 
-🟠 **Modelo entrenado con pocos ejemplos** · AUC 0.84 · aún no supera a la regla simple (AUC 0.873): sigue entrenando cada día y sus predicciones aparecen cuando le gane al azar (AUC 0.6) y a la regla simple.
+🟠 **Modelo entrenado con pocos ejemplos** · AUC 0.848 · aún no supera a la regla simple (AUC 0.868): sigue entrenando cada día y sus predicciones aparecen cuando le gane al azar (AUC 0.6) y a la regla simple.
 
-🎯 Aciertos: extendiéndose 5/36 (14%) · modelo 0/9 (0%) · al azar 6%
+🎯 Aciertos: extendiéndose 5/36 (14%) · modelo 0/9 (0%) · al azar 5%
 
 ## 📅 Registro diario
 
@@ -44,17 +44,17 @@ Se actualiza solo una vez al día por la mañana (Florida) y te manda el resumen
 | 32 | 2026-12-16 | 🧠 entrenado | 636 | 3 | 46 | 7 | [ver](reports/2026/12/2026-12-16.md) |
 | 33 | 2026-12-17 | 🧠 entrenado | 636 | 0 | 46 | 7 | [ver](reports/2026/12/2026-12-17.md) |
 | 34 | 2026-12-18 | 🧠 entrenado | 636 | 0 | 45 | 5 | [ver](reports/2026/12/2026-12-18.md) |
-| 35 | 2026-12-19 | 🧠 entrenado · AUC 0.84 | 636 | 0 | 44 | 3 | [ver](reports/2026/12/2026-12-19.md) |
-| 36 | 2026-12-20 | ⏳ próxima corrida | | | | | |
+| 35 | 2026-12-19 | 🧠 entrenado | 636 | 0 | 44 | 3 | [ver](reports/2026/12/2026-12-19.md) |
+| 36 | 2026-12-20 | 🧠 entrenado · AUC 0.848 | 636 | 0 | 42 | 2 | [ver](reports/2026/12/2026-12-20.md) |
+| 37 | 2026-12-21 | ⏳ próxima corrida | | | | | |
 
 ## 🔥 Se están extendiendo (aún no en Florida)
 
 | # | Producto | SKU | Estados ganados (7 días) | Estados | Reportes |
 |--:|---|---|:-:|--:|--:|
-| 1 | [15 Amp Single Outlet GFCI Adapter, 3-Prong Grounded GFCI Ada…](https://www.homedepot.com/s/1008139552) | `1008139552` | **+1** | 3 | 3 |
-| 2 | [BBQ Oak Blend All-Natural Wood Grilling Pellets (20 lb. Bag)](https://www.homedepot.com/s/1005138294) | `1005138294` | **+1** | 2 | 2 |
-| 3 | [Multi-Adjustable Garden Watering Set](https://www.homedepot.com/s/1008589516) | `1008589516` | **+1** | 2 | 2 |
-| 4 | [Paige Semi Professional Single Handle Pull-Down Kitchen Fauc…](https://www.homedepot.com/s/1014896259) | `1014896259` | **+0** | 7 | 11 |
-| 5 | [Dolancourt Tight Radius 33 in. Drop-In Single Bowl 18 Gauge …](https://www.homedepot.com/s/1008815237) | `1008815237` | **+0** | 1 | 2 |
+| 1 | [BBQ Oak Blend All-Natural Wood Grilling Pellets (20 lb. Bag)](https://www.homedepot.com/s/1005138294) | `1005138294` | **+1** | 2 | 2 |
+| 2 | [Multi-Adjustable Garden Watering Set](https://www.homedepot.com/s/1008589516) | `1008589516` | **+1** | 2 | 2 |
+| 3 | [Paige Semi Professional Single Handle Pull-Down Kitchen Fauc…](https://www.homedepot.com/s/1014896259) | `1014896259` | **+0** | 7 | 11 |
+| 4 | [Dolancourt Tight Radius 33 in. Drop-In Single Bowl 18 Gauge …](https://www.homedepot.com/s/1008815237) | `1008815237` | **+0** | 1 | 2 |
 
 <sub>Productos = total en la base · Nuevos = vistos por primera vez ese día · En FL = activos reportados en Florida · Extendiéndose = sin FL todavía pero ganando estados en los últimos 7 días · Aciertos = cuántos productos de esas listas llegaron a Florida en 14 días (cada producto cuenta una vez, desde el primer día que apareció en la lista). Nuevos solo cuenta productos reportados por primera vez en los últimos 7 días; los productos viejos que llegan de golpe (el 2026-12-10, al leer el archivo completo de PennyRecon) suman a Productos pero no a Nuevos. Desde el 2026-11-29 Paydirt ya no es fuente y sus productos se quitaron, así que los totales de días anteriores son menores que los que se enviaron por Telegram esos días. Datos para Excel: [products.csv](products.csv) · Todos los reportes: [reports/](reports/README.md)</sub>
