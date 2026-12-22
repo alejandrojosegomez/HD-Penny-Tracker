@@ -2,9 +2,9 @@
 
 Se actualiza solo una vez al día por la mañana (Florida) y te manda el resumen por Telegram.
 
-🟠 **Modelo entrenado con pocos ejemplos** · AUC 0.837 · aún no supera a la regla simple (AUC 0.864): sigue entrenando cada día y sus predicciones aparecen cuando le gane al azar (AUC 0.6) y a la regla simple.
+🟠 **Modelo entrenado con pocos ejemplos** · AUC 0.821 · aún no supera a la regla simple (AUC 0.846): sigue entrenando cada día y sus predicciones aparecen cuando le gane al azar (AUC 0.6) y a la regla simple.
 
-🎯 Aciertos: extendiéndose 5/37 (14%) · modelo 0/9 (0%) · al azar 5%
+🎯 Aciertos: extendiéndose 5/37 (14%) · modelo 0/9 (0%) · al azar 6%
 
 ## 📅 Registro diario
 
@@ -46,8 +46,9 @@ Se actualiza solo una vez al día por la mañana (Florida) y te manda el resumen
 | 34 | 2026-12-18 | 🧠 entrenado | 636 | 0 | 45 | 5 | [ver](reports/2026/12/2026-12-18.md) |
 | 35 | 2026-12-19 | 🧠 entrenado | 636 | 0 | 44 | 3 | [ver](reports/2026/12/2026-12-19.md) |
 | 36 | 2026-12-20 | 🧠 entrenado | 636 | 0 | 42 | 2 | [ver](reports/2026/12/2026-12-20.md) |
-| 37 | 2026-12-21 | 🧠 entrenado · AUC 0.837 | 636 | 0 | 38 | 1 | [ver](reports/2026/12/2026-12-21.md) |
-| 38 | 2026-12-22 | ⏳ próxima corrida | | | | | |
+| 37 | 2026-12-21 | 🧠 entrenado | 636 | 0 | 38 | 1 | [ver](reports/2026/12/2026-12-21.md) |
+| 38 | 2026-12-22 | 🧠 entrenado · AUC 0.821 | 636 | 0 | 32 | 1 | [ver](reports/2026/12/2026-12-22.md) |
+| 39 | 2026-12-23 | ⏳ próxima corrida | | | | | |
 
 ## 🔥 Se están extendiendo (aún no en Florida)
 
