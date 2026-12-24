@@ -128,3 +128,5 @@ id,source,ran_at,status,items,error
 127,ppm,2026-12-22T05:17:55,ok,38,
 128,pennyrecon,2026-12-23T05:04:37,ok,633,
 129,ppm,2026-12-23T05:04:39,ok,38,
+130,pennyrecon,2026-12-24T05:26:50,ok,633,
+131,ppm,2026-12-24T05:26:52,ok,56,
