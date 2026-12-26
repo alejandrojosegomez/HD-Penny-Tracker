@@ -2,9 +2,9 @@
 
 Se actualiza solo una vez al día por la mañana (Florida) y te manda el resumen por Telegram.
 
-🟠 **Modelo entrenado con pocos ejemplos** · AUC 0.798 · aún no supera a la regla simple (AUC 0.812): sigue entrenando cada día y sus predicciones aparecen cuando le gane al azar (AUC 0.6) y a la regla simple.
+🟠 **Modelo entrenado con pocos ejemplos** · AUC 0.78 · aún no supera a la regla simple (AUC 0.805): sigue entrenando cada día y sus predicciones aparecen cuando le gane al azar (AUC 0.6) y a la regla simple.
 
-🎯 Aciertos: extendiéndose 5/41 (12%) · modelo 0/9 (0%) · al azar 6%
+🎯 Aciertos: extendiéndose 5/42 (12%) · modelo 0/9 (0%) · al azar 6%
 
 ## 📅 Registro diario
 
@@ -50,7 +50,8 @@ Se actualiza solo una vez al día por la mañana (Florida) y te manda el resumen
 | 38 | 2026-12-22 | 🧠 entrenado | 636 | 0 | 32 | 1 | [ver](reports/2026/12/2026-12-22.md) |
 | 39 | 2026-12-23 | 🧠 entrenado | 636 | 0 | 31 | 0 | [ver](reports/2026/12/2026-12-23.md) |
 | 40 | 2026-12-24 | 🧠 entrenado | 652 | 16 | 29 | 0 | [ver](reports/2026/12/2026-12-24.md) |
-| 41 | 2026-12-25 | 🧠 entrenado · AUC 0.798 | 652 | 0 | 27 | 0 | [ver](reports/2026/12/2026-12-25.md) |
-| 42 | 2026-12-26 | ⏳ próxima corrida | | | | | |
+| 41 | 2026-12-25 | 🧠 entrenado | 652 | 0 | 27 | 0 | [ver](reports/2026/12/2026-12-25.md) |
+| 42 | 2026-12-26 | 🧠 entrenado · AUC 0.78 | 652 | 0 | 17 | 0 | [ver](reports/2026/12/2026-12-26.md) |
+| 43 | 2026-12-27 | ⏳ próxima corrida | | | | | |
 
 <sub>Productos = total en la base · Nuevos = vistos por primera vez ese día · En FL = activos reportados en Florida · Extendiéndose = sin FL todavía pero ganando estados en los últimos 7 días · Aciertos = cuántos productos de esas listas llegaron a Florida en 14 días (cada producto cuenta una vez, desde el primer día que apareció en la lista). Nuevos solo cuenta productos reportados por primera vez en los últimos 7 días; los productos viejos que llegan de golpe (el 2026-12-10, al leer el archivo completo de PennyRecon) suman a Productos pero no a Nuevos. Desde el 2026-11-29 Paydirt ya no es fuente y sus productos se quitaron, así que los totales de días anteriores son menores que los que se enviaron por Telegram esos días. Datos para Excel: [products.csv](products.csv) · Todos los reportes: [reports/](reports/README.md)</sub>
