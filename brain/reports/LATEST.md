@@ -1,14 +1,14 @@
-# 🧠 Reporte del cerebro — 2026-12-27
+# 🧠 Reporte del cerebro — 2026-12-28
 
 [← Panel](../README.md) · [Todos los reportes](README.md)
 
 | Productos en la base | Nuevos hoy | Activos (14 días) | En Florida (14 días) | Extendiéndose |
 |:-:|:-:|:-:|:-:|:-:|
-| **652** | **0** | **55** | **17** | **0** |
+| **652** | **0** | **49** | **15** | **0** |
 
-**Modelo:** 🟠 Entrenado con pocos ejemplos · AUC **0.771** (aún no supera a la regla simple (AUC 0.799); sus predicciones se muestran cuando le gane al azar y a la regla simple)
+**Modelo:** 🟠 Entrenado con pocos ejemplos · AUC **0.773** (aún no supera a la regla simple (AUC 0.793); sus predicciones se muestran cuando le gane al azar y a la regla simple)
 
-**🎯 Aciertos: extendiéndose 5/42 (12%) · modelo 0/9 (0%) · al azar 6%**
+**🎯 Aciertos: extendiéndose 5/44 (11%) · modelo 0/9 (0%) · al azar 6%**
 
 ## 📍 Reportados en Florida (últimos 7 días)
 
