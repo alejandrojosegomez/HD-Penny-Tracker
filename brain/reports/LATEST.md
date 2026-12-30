@@ -1,14 +1,14 @@
-# 🧠 Reporte del cerebro — 2026-12-29
+# 🧠 Reporte del cerebro — 2026-12-30
 
 [← Panel](../README.md) · [Todos los reportes](README.md)
 
 | Productos en la base | Nuevos hoy | Activos (14 días) | En Florida (14 días) | Extendiéndose |
 |:-:|:-:|:-:|:-:|:-:|
-| **652** | **0** | **42** | **9** | **0** |
+| **661** | **9** | **30** | **2** | **0** |
 
-**Modelo:** 🟠 Entrenado con pocos ejemplos · AUC **0.779** (aún no supera a la regla simple (AUC 0.791); sus predicciones se muestran cuando le gane al azar y a la regla simple)
+**Modelo:** 🟠 Entrenado con pocos ejemplos · AUC **0.773** (aún no supera a la regla simple (AUC 0.789); sus predicciones se muestran cuando le gane al azar y a la regla simple)
 
-**🎯 Aciertos: extendiéndose 5/45 (11%) · modelo 0/9 (0%) · al azar 6%**
+**🎯 Aciertos: extendiéndose 5/46 (11%) · modelo 0/9 (0%) · al azar 6%**
 
 ## 📍 Reportados en Florida (últimos 7 días)
 
@@ -18,22 +18,22 @@ _Ninguno esta semana._
 
 | # | Producto | SKU | Precio | Reportes | Fuentes | Estados |
 |--:|---|---|--:|--:|:-:|---|
-| 1 | [Home Decorators Collection Low Voltage LED Brass Flood Light](https://www.homedepot.com/s/1002539460) | `1002539460` | — | 0 | 1 | — |
-| 2 | [Hampton Bay 32-Lumen Low Voltage LED Deck/Step Light](https://www.homedepot.com/s/1002669587) | `1002669587` | — | 0 | 1 | — |
-| 3 | [Hampton Bay 390-Lumen Adjustable-Color LED Landscape Flood L…](https://www.homedepot.com/s/1003453321) | `1003453321` | — | 0 | 1 | — |
-| 4 | [Hampton Bay Adjustable-Color Low Voltage LED Flood Lights, 4…](https://www.homedepot.com/s/1003453367) | `1003453367` | — | 0 | 1 | — |
-| 5 | [Earthgro Red Shredded Wood Mulch, 1.5 cu. ft.](https://www.homedepot.com/s/1004864762) | `1004864762` | — | 0 | 1 | — |
-| 6 | [Earthgro Brown Shredded Wood Mulch, 1.5 cu. ft.](https://www.homedepot.com/s/1004864778) | `1004864778` | — | 0 | 1 | — |
-| 7 | [Milwaukee BOLT Sunshade (hard hat not included)](https://www.homedepot.com/s/1008028053) | `1008028053` | — | 0 | 1 | — |
-| 8 | [Dolancourt Tight Radius 33 in. Drop-In Single Bowl 18 Gauge …](https://www.homedepot.com/s/1008815237) | `1008815237` | — | 0 | 1 | — |
-| 9 | [33 in. Drop-In 50/50 Double Bowl 20 Gauge Stainless Steel Ki…](https://www.homedepot.com/s/1008832285) | `1008832285` | — | 0 | 1 | — |
-| 10 | [Glacier Bay Chrome Handheld Shower Head with Equiforce Techn…](https://www.homedepot.com/s/1009510607) | `1009510607` | — | 0 | 1 | — |
+| 1 | [Commercial Electric 60-Lumen Low Voltage Path Light, Cast Br…](https://www.homedepot.com/s/1002539431) | `1002539431` | — | 0 | 1 | — |
+| 2 | [Eaton CH 125 Amp 48-Circuit Indoor Main Lug Plug-On Neutral …](https://www.homedepot.com/s/1003940264) | `1003940264` | — | 0 | 1 | — |
+| 3 | [Eaton CH 20 Amp Single-Pole All-In-One AFCI/GFCI Plug-On Neu…](https://www.homedepot.com/s/1004856164) | `1004856164` | — | 0 | 1 | — |
+| 4 | [Stanley 4-Way Pen Screwdriver](https://www.homedepot.com/s/1005141813) | `1005141813` | — | 0 | 1 | — |
+| 5 | [Everbilt 2 in. x 8 in. Plastic Restrooms Sign](https://www.homedepot.com/s/1005531109) | `1005531109` | — | 0 | 1 | — |
+| 6 | [Milwaukee 0.095 in. x 20 ft. Pre-Cut Trimmer Line, 5-Pack](https://www.homedepot.com/s/1008346718) | `1008346718` | — | 0 | 1 | — |
+| 7 | [Corona ClassicCUT Thinning Snip](https://www.homedepot.com/s/1010073965) | `1010073965` | — | 0 | 1 | — |
+| 8 | [Milwaukee 3/4 in. Bypass Hand Pruner](https://www.homedepot.com/s/1013654891) | `1013654891` | — | 0 | 1 | — |
+| 9 | [GE Q-Line 20 Amp 1 in. Double-Pole Circuit Breaker (THQP220)](https://www.homedepot.com/s/198277) | `198277` | — | 0 | 1 | — |
+| 10 | [Corona ClassicCUT Forged Grass Shear](https://www.homedepot.com/s/355954) | `355954` | — | 0 | 1 | — |
 
 ## 🌐 Fuentes
 
 | Fuente | Estado | Productos |
 |---|:-:|--:|
 | PennyRecon | ✅ | 633 |
-| Penny Pinchin' Mom | ✅ | 56 |
+| Penny Pinchin' Mom | ✅ | 66 |
 
 <sub>Generado automáticamente por GitHub Actions. Los enlaces abren la búsqueda del SKU en homedepot.com.</sub>
