@@ -1,6 +1,4 @@
 sku,name,internet_number,retail,first_reported,last_reported,sources,reports,states,in_florida,states_gained_7d,reports_gained_7d,homedepot_link
-1008626687,Z320R 42 in. 21.5 HP Dual Hydrostatic Gas V-Twin Zero Turn Riding Lawn Mower,322097771,3836.99,2026-11-23,2026-12-16,pennyrecon,51,21,1,0,0,https://www.homedepot.com/s/1008626687
-1012707432,Hedge Sweep Accessory,331965408,20.97,2026-12-07,2026-12-16,pennyrecon,3,4,1,0,0,https://www.homedepot.com/s/1012707432
 1002539431,"Commercial Electric 60-Lumen Low Voltage Path Light, Cast Brass",,,2026-12-30,2026-12-30,ppm,0,0,0,0,0,https://www.homedepot.com/s/1002539431
 1002539460,Home Decorators Collection Low Voltage LED Brass Flood Light,,,2026-12-23,2026-12-23,ppm,0,0,0,0,0,https://www.homedepot.com/s/1002539460
 1002669587,Hampton Bay 32-Lumen Low Voltage LED Deck/Step Light,,,2026-12-23,2026-12-23,ppm,0,0,0,0,0,https://www.homedepot.com/s/1002669587
@@ -12,6 +10,7 @@ sku,name,internet_number,retail,first_reported,last_reported,sources,reports,sta
 1004864778,"Earthgro Brown Shredded Wood Mulch, 1.5 cu. ft.",,,2026-12-23,2026-12-23,ppm,0,0,0,0,0,https://www.homedepot.com/s/1004864778
 1005141813,Stanley 4-Way Pen Screwdriver,,,2026-12-30,2026-12-30,ppm,0,0,0,0,0,https://www.homedepot.com/s/1005141813
 1005531109,Everbilt 2 in. x 8 in. Plastic Restrooms Sign,,,2026-12-30,2026-12-30,ppm,0,0,0,0,0,https://www.homedepot.com/s/1005531109
+1007712596,Packout 19.5 in. W x 14.7 in. H x 14.5 in. D Cabinet in Red (1-Piece),320324795,149.0,2026-09-23,2026-12-29,pennyrecon,0,1,0,0,0,https://www.homedepot.com/s/1007712596
 1008028053,Milwaukee BOLT Sunshade (hard hat not included),,,2026-12-23,2026-12-23,ppm,0,0,0,0,0,https://www.homedepot.com/s/1008028053
 1008346718,"Milwaukee 0.095 in. x 20 ft. Pre-Cut Trimmer Line, 5-Pack",321555908,21.97,2026-12-14,2026-12-30,"pennyrecon,ppm",0,0,0,0,0,https://www.homedepot.com/s/1008346718
 1008815237,Dolancourt Tight Radius 33 in. Drop-In Single Bowl 18 Gauge Stainless Steel Kitchen Sink with Pull-Down Faucet,323275407,369.0,2026-12-07,2026-12-23,"pennyrecon,ppm",0,0,0,0,0,https://www.homedepot.com/s/1008815237
@@ -297,7 +296,6 @@ sku,name,internet_number,retail,first_reported,last_reported,sources,reports,sta
 1007667375,Emery 15 in. Drop-In/Undermount Single Bowl 18 Gauge Stainless Steel Kitchen Workstation Sink with Accessories,320388848,,2026-09-19,2026-09-19,pennyrecon,,,,,,https://www.homedepot.com/s/1007667375
 1007712035,X Series 24 Smokeless Fire Pit in Corten Steel,320295855,599.0,2026-10-11,2026-10-11,pennyrecon,,,,,,https://www.homedepot.com/s/1007712035
 1007712062,Outpost Grill 24,320296996,223.06,2026-10-23,2026-10-23,pennyrecon,,,,,,https://www.homedepot.com/s/1007712062
-1007712596,Packout 19.5 in. W x 14.7 in. H x 14.5 in. D Cabinet in Red (1-Piece),320324795,149.0,2026-09-23,2026-12-14,pennyrecon,,,,,,https://www.homedepot.com/s/1007712596
 1007716766,Hillsdale 65 in. Integrated LED Indoor/Outdoor Coal Ceiling Fan with Light Kit and Remote Control,319891598,289.0,2026-10-29,2026-10-29,pennyrecon,,,,,,https://www.homedepot.com/s/1007716766
 1007735530,Laurelview 14 Lumen Black LED Weather Resistant Outdoor Solar Path Light with Glass Lens,320393333,,2026-07-20,2026-08-01,"ppm,pennyrecon",,,,,,https://www.homedepot.com/s/1007735530
 1007746890,Santa Rosa 12 in. Rough In 1-Piece 1.28 GFP Single Flush Elongated Chair Height Toilet in White with Soft Close Seat,320020341,,2026-10-28,2026-10-28,pennyrecon,,,,,,https://www.homedepot.com/s/1007746890
@@ -343,6 +341,7 @@ sku,name,internet_number,retail,first_reported,last_reported,sources,reports,sta
 1008589516,Multi-Adjustable Garden Watering Set,322694683,42.98,2026-12-14,2026-12-15,pennyrecon,,,,,,https://www.homedepot.com/s/1008589516
 1008620162,"Rinse and Refresh Odor Remover Fresh Lavender Scent Liquid Fabric Softener, 70-Loads, 48 oz.",322737135,14.36,2026-12-08,2026-12-08,pennyrecon,,,,,,https://www.homedepot.com/s/1008620162
 1008625777,ONE+ 18V Cordless 6 Gal. Wet Dry Vacuum (Tool Only),322603585,159.0,2026-10-28,2026-10-28,pennyrecon,,,,,,https://www.homedepot.com/s/1008625777
+1008626687,Z320R 42 in. 21.5 HP Dual Hydrostatic Gas V-Twin Zero Turn Riding Lawn Mower,322097771,3836.99,2026-11-23,2026-12-16,pennyrecon,,,,,,https://www.homedepot.com/s/1008626687
 1008626903,Scenic 52 in. Integrated LED Indoor Brushed Nickel Hugger Ceiling Fan with Reversible Motor & Reversible Blades Included,322699756,99.0,2026-11-08,2026-11-08,pennyrecon,,,,,,https://www.homedepot.com/s/1008626903
 1008631746,800 lbs. Capacity 2-in-1 Convertible Hand Truck,322849756,159.98,2026-09-09,2026-11-05,"pennyrecon,ppm",,,,,,https://www.homedepot.com/s/1008631746
 1008718547,1500VA 10-Outlet UPS RJ45 COAX USB Charging,323138586,201.65,2026-11-16,2026-11-18,pennyrecon,,,,,,https://www.homedepot.com/s/1008718547
@@ -510,6 +509,7 @@ sku,name,internet_number,retail,first_reported,last_reported,sources,reports,sta
 1012697616,Wayne Canyon Oak 12 MIL x 7 in. W x 48 in. L Waterproof Click Lock Luxury Vinyl Plank Flooring (23.8 sq. ft. /Case),332344000,59.26,2026-11-12,2026-11-26,pennyrecon,,,,,,https://www.homedepot.com/s/1012697616
 1012697621,Lina Ridge Oak 12 MIL x 7 in. W x 48 in. L Waterproof Click Lock Luxury Vinyl Plank Flooring (23.8 sq. ft./Case),332344004,59.26,2026-11-11,2026-11-11,pennyrecon,,,,,,https://www.homedepot.com/s/1012697621
 1012707200,Franklin Brass 10-Pack Simple Bar 3 in. (76 mm) Modern Stainless Steel Cabinet Handle Drawer Pulls,332394828,,2026-07-13,2026-07-13,"ppm,pennyrecon",,,,,,https://www.homedepot.com/s/1012707200
+1012707432,Hedge Sweep Accessory,331965408,20.97,2026-12-07,2026-12-16,pennyrecon,,,,,,https://www.homedepot.com/s/1012707432
 1012707744,Westport 12 in. W x 83.25 in. H White Laminate Board Traditional 6 Shelf Closet System Tower,332102265,79.98,2026-10-23,2026-10-23,pennyrecon,,,,,,https://www.homedepot.com/s/1012707744
 1012740832,Mountains Grey 12 MIL x 12 in. W x 24 in. L Waterproof Click Lock Luxury Vinyl Plank Flooring (19.37 sq. ft./Case),332541406,48.23,2026-11-12,2026-11-14,pennyrecon,,,,,,https://www.homedepot.com/s/1012740832
 1012740834,Highland Lake 12 MIL x 7 in. W x 48 in. L Waterproof Click Lock Luxury Vinyl Plank Flooring (23.77 sq. ft./Case),332541392,59.18,2026-11-12,2026-11-12,pennyrecon,,,,,,https://www.homedepot.com/s/1012740834
