@@ -1,4 +1,4 @@
-# 🧠 Reporte del cerebro — 2026-12-31
+# 🧠 Reporte del cerebro — 2027-01-01
 
 [← Panel](../README.md) · [Todos los reportes](README.md)
 
@@ -6,7 +6,7 @@
 |:-:|:-:|:-:|:-:|:-:|
 | **661** | **0** | **29** | **0** | **0** |
 
-**Modelo:** 🟠 Entrenado con pocos ejemplos · AUC **0.77** (aún no supera a la regla simple (AUC 0.788); sus predicciones se muestran cuando le gane al azar y a la regla simple)
+**Modelo:** 🟠 Entrenado con pocos ejemplos · AUC **0.761** (aún no supera a la regla simple (AUC 0.787); sus predicciones se muestran cuando le gane al azar y a la regla simple)
 
 **🎯 Aciertos: extendiéndose 5/46 (11%) · modelo 0/9 (0%) · al azar 6%**
 
