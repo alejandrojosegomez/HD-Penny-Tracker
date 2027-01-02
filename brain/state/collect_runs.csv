@@ -146,3 +146,5 @@ id,source,ran_at,status,items,error
 145,ppm,2026-12-31T05:59:30,ok,66,
 146,pennyrecon,2027-01-01T06:09:06,ok,633,
 147,ppm,2027-01-01T06:09:08,ok,66,
+148,pennyrecon,2027-01-02T05:28:16,error,0,0 items parsed - page layout may have changed (after 2 tries)
+149,ppm,2027-01-02T05:28:18,ok,66,

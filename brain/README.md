@@ -2,7 +2,7 @@
 
 Se actualiza solo una vez al día por la mañana (Florida) y te manda el resumen por Telegram.
 
-🟠 **Modelo entrenado con pocos ejemplos** · AUC 0.761 · aún no supera a la regla simple (AUC 0.787): sigue entrenando cada día y sus predicciones aparecen cuando le gane al azar (AUC 0.6) y a la regla simple.
+🟠 **Modelo entrenado con pocos ejemplos** · AUC 0.77 · aún no supera a la regla simple (AUC 0.786): sigue entrenando cada día y sus predicciones aparecen cuando le gane al azar (AUC 0.6) y a la regla simple.
 
 🎯 Aciertos: extendiéndose 5/46 (11%) · modelo 0/9 (0%) · al azar 6%
 
@@ -57,7 +57,8 @@ Se actualiza solo una vez al día por la mañana (Florida) y te manda el resumen
 | 45 | 2026-12-29 | 🧠 entrenado | 652 | 0 | 9 | 0 | [ver](reports/2026/12/2026-12-29.md) |
 | 46 | 2026-12-30 | 🧠 entrenado | 661 | 9 | 2 | 0 | [ver](reports/2026/12/2026-12-30.md) |
 | 47 | 2026-12-31 | 🧠 entrenado | 661 | 0 | 0 | 0 | [ver](reports/2026/12/2026-12-31.md) |
-| 48 | 2027-01-01 | 🧠 entrenado · AUC 0.761 | 661 | 0 | 0 | 0 | [ver](reports/2027/01/2027-01-01.md) |
-| 49 | 2027-01-02 | ⏳ próxima corrida | | | | | |
+| 48 | 2027-01-01 | 🧠 entrenado | 661 | 0 | 0 | 0 | [ver](reports/2027/01/2027-01-01.md) |
+| 49 | 2027-01-02 | 🧠 entrenado · AUC 0.77 | 661 | 0 | 0 | 0 | [ver](reports/2027/01/2027-01-02.md) |
+| 50 | 2027-01-03 | ⏳ próxima corrida | | | | | |
 
 <sub>Productos = total en la base · Nuevos = vistos por primera vez ese día · En FL = activos reportados en Florida · Extendiéndose = sin FL todavía pero ganando estados en los últimos 7 días · Aciertos = cuántos productos de esas listas llegaron a Florida en 14 días (cada producto cuenta una vez, desde el primer día que apareció en la lista). Nuevos solo cuenta productos reportados por primera vez en los últimos 7 días; los productos viejos que llegan de golpe (el 2026-12-10, al leer el archivo completo de PennyRecon) suman a Productos pero no a Nuevos. Desde el 2026-11-29 Paydirt ya no es fuente y sus productos se quitaron, así que los totales de días anteriores son menores que los que se enviaron por Telegram esos días. Datos para Excel: [products.csv](products.csv) · Todos los reportes: [reports/](reports/README.md)</sub>
